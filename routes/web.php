@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{AuthController, BookController, CopyController, ReadingController, ShelfController};
+use App\Http\Controllers\{AuthController, BookController, BookMetadataController, CopyController, ReadingController, ShelfController};
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/books');
@@ -14,6 +14,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/books', [BookController::class, 'index'])->name('books.index');
+    Route::get('/books/metadata/lookup', [BookMetadataController::class, 'lookup'])->middleware('throttle:10,1')->name('books.metadata.lookup');
     Route::get('/books/create', [BookController::class, 'create'])->name('books.create');
     Route::post('/books', [BookController::class, 'store'])->name('books.store');
     Route::get('/books/{book}', [BookController::class, 'show'])->name('books.show');
