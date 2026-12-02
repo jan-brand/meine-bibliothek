@@ -1,3 +1,5 @@
+import './metadata.js';
+
 // Progressive enhancement: every form also works without JavaScript.
 document.querySelectorAll('[data-location-select]').forEach((location) => {
     const form = location.closest('form');
@@ -77,6 +79,12 @@ document.querySelectorAll('[data-keyword-picker]').forEach((picker) => {
             add(input.value);
         }
     });
+    picker.addEventListener('keywords:import', event => {
+        String(event.detail || '').split(',').map(s => s.trim()).filter(Boolean).forEach(s => {
+            if (!selected.some(w => normalized(w) === normalized(s))) selected.push(s);
+        });
+        draw();
+    });
     draw();
 });
 
@@ -129,6 +137,7 @@ document.querySelectorAll('[data-scanner]').forEach((panel) => {
                         feedback.textContent = 'ISBN erkannt: ' + candidate + '. Bitte Angaben prüfen.';
                         halt();
                         isbnInput.focus();
+                        document.dispatchEvent(new Event('isbn:scanned'));
                         return;
                     }
                 } catch (_ignored) { /* transient camera frame */ }
