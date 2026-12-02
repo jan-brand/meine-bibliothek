@@ -22,7 +22,7 @@ Ein gemeinsamer, privat betriebener Bibliothekskatalog auf **Laravel 13 (PHP 8.3
 Voraussetzungen: PHP >= 8.3 mit üblichen Laravel-Extensions, Composer, Node.js mit npm und eine Datenbank (SQLite für den Einstieg).
 
 ```bash
-git clone https://github.com/jan-brand/meine-bibliothek.git
+git clone --branch feat/laravel-library-foundation https://github.com/jan-brand/meine-bibliothek.git
 cd meine-bibliothek
 composer install
 cp .env.example .env
@@ -35,6 +35,8 @@ php artisan library:user person-a@example.org --name="Person A"
 php artisan library:user person-b@example.org --name="Person B"
 php artisan serve
 ```
+
+Solange dieser Pull Request nicht gemergt ist, bitte ausdrücklich den Entwicklungsbranch auschecken. Nach dem Merge kann wieder der Standardbranch verwendet werden.
 
 Der Befehl `library:user` fragt das Passwort interaktiv ab; bitte die Beispiel-E-Mail-Adressen durch echte ersetzen. Keine Passwörter in der Shell-History speichern. Das Projekt ist noch nicht auf einem Server bereitgestellt.
 
