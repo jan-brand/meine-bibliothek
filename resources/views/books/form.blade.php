@@ -20,10 +20,13 @@
             <div class="scanner-panel" data-scanner>
                 <div class="button-row">
                     <button class="btn btn-outline" type="button" data-scanner-start>ISBN mit Kamera scannen</button>
+                    <button class="btn btn-primary" type="button" data-metadata-lookup data-endpoint="{{ route('books.metadata.lookup') }}">Metadaten abrufen</button>
                     <span class="help" data-scanner-feedback>Oder die ISBN direkt eingeben.</span>
                 </div>
                 <video hidden playsinline muted></video>
                 <button hidden type="button" class="btn btn-outline btn-sm" data-scanner-stop>Scan beenden</button>
+                <p class="help" role="status" data-metadata-feedback>Importvorschläge der DNB, Open Library und Google Books werden vor dem Speichern geprüft.</p>
+                <div data-metadata-alternatives></div>
             </div>
         @endif
         <div class="form-grid">
