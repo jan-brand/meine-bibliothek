@@ -1,0 +1,238 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\{Book, Classification, Copy, Keyword, Location, Owner, Person, Shelf};
+use App\Support\Isbn;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+class BookController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = Book::query()->with(['people', 'classification'])->withCount('copies');
+
+        if ($search = trim((string) $request->query('q', ''))) {
+            $query->where(function ($builder) use ($search) {
+                $builder->where('title', 'like', '%'.$search.'%')
+                    ->orWhere('subtitle', 'like', '%'.$search.'%')
+                    ->orWhere('isbn13', 'like', '%'.$search.'%')
+                    ->orWhereHas('people', fn ($q) => $q->where('name', 'like', '%'.$search.'%'))
+                    ->orWhereHas('keywords', fn ($q) => $q->where('name', 'like', '%'.$search.'%'));
+            });
+        }
+
+        if ($owner = $request->query('owner')) {
+            $query->whereHas('copies', fn ($q) => $q->where('owner_id', $owner));
+        }
+
+        if ($location = $request->query('location')) {
+            $query->whereHas('copies', fn ($q) => $q->where('location_id', $location));
+        }
+
+        if ($shelf = $request->query('shelf')) {
+            $query->whereHas('copies', fn ($q) => $q->where('shelf_id', $shelf));
+        }
+
+        if ($classification = $request->query('classification')) {
+            $ids = Classification::where('id', $classification)->pluck('id');
+            // Include descendants in a three-level hierarchy.
+            foreach (range(1, 2) as $unused) {
+                $ids = $ids->merge(Classification::whereIn('parent_id', $ids)->pluck('id'))->unique();
+            }
+            $query->whereIn('classification_id', $ids);
+        }
+
+        if ($keyword = $request->query('keyword')) {
+            $query->whereHas('keywords', fn ($q) => $q->where('keywords.id', $keyword));
+        }
+
+        if ($language = $request->query('language')) {
+            $query->where('language', $language);
+        }
+
+        $sort = $request->query('sort', 'title');
+        match ($sort) {
+            'year' => $query->orderByDesc('publication_year')->orderBy('title'),
+            'newest' => $query->latest(),
+            'author' => $query->orderBy(
+                Person::query()->select('people.name')
+                    ->join('book_person', 'book_person.person_id', '=', 'people.id')
+                    ->whereColumn('book_person.book_id', 'books.id')
+                    ->where('book_person.role', 'author')->orderBy('people.name')->limit(1)
+            )->orderBy('title'),
+            default => $query->orderBy('title'),
+        };
+
+        return view('books.index', [
+            'books' => $query->paginate(20)->withQueryString(),
+            'owners' => Owner::orderBy('name')->get(),
+            'locations' => Location::orderBy('name')->get(),
+            'shelves' => Shelf::orderBy('name')->get(),
+            'classifications' => Classification::orderBy('code')->get(),
+            'keywords' => Keyword::orderBy('name')->get(),
+        ]);
+    }
+
+    public function create(Request $request)
+    {
+        return view('books.form', $this->formData() + [
+            'book' => new Book(['isbn13' => $request->query('isbn')]),
+            'isEdit' => false,
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $this->validated($request);
+        $this->validateCopy($request);
+
+        $book = DB::transaction(function () use ($request, $data) {
+            $book = Book::create($data + ['created_by' => $request->user()->id, 'updated_by' => $request->user()->id]);
+            $this->syncMetadata($book, $request);
+            Copy::create([
+                'book_id' => $book->id,
+                'owner_id' => $request->integer('owner_id'),
+                'location_id' => $request->integer('location_id'),
+                'shelf_id' => $request->filled('shelf_id') ? $request->integer('shelf_id') : null,
+            ]);
+
+            return $book;
+        });
+
+        return redirect()->route('books.show', $book)->with('success', 'Buch und Exemplar wurden angelegt.');
+    }
+
+    public function show(Book $book)
+    {
+        $book->load([
+            'classification.parent',
+            'people',
+            'keywords',
+            'copies.owner',
+            'copies.location',
+            'copies.shelf',
+            'readingStatuses.user',
+            'annotations' => fn ($q) => $q->where(fn ($v) => $v->where('is_shared', true)
+                ->orWhere('user_id', auth()->id()))->with('user')->latest(),
+        ]);
+
+        return view('books.show', [
+            'book' => $book,
+            'owners' => Owner::orderBy('name')->get(),
+            'locations' => Location::orderBy('name')->get(),
+            'shelves' => Shelf::orderBy('name')->get(),
+            'myStatus' => $book->readingStatuses->firstWhere('user_id', auth()->id()),
+        ]);
+    }
+
+    public function edit(Book $book)
+    {
+        $book->load(['people', 'keywords']);
+
+        return view('books.form', $this->formData() + compact('book') + ['isEdit' => true]);
+    }
+
+    public function update(Request $request, Book $book)
+    {
+        $data = $this->validated($request, $book);
+
+        DB::transaction(function () use ($request, $data, $book) {
+            $book->update($data + ['updated_by' => $request->user()->id]);
+            $this->syncMetadata($book, $request);
+        });
+
+        return redirect()->route('books.show', $book)->with('success', 'Buchdaten aktualisiert.');
+    }
+
+    public function destroy(Book $book)
+    {
+        $book->delete();
+
+        return redirect()->route('books.index')->with('success', 'Buch in den Papierkorb verschoben.');
+    }
+
+    private function formData(): array
+    {
+        return [
+            'classifications' => Classification::orderBy('code')->get(),
+            'keywords' => Keyword::orderBy('name')->get(),
+            'owners' => Owner::orderBy('name')->get(),
+            'locations' => Location::orderBy('name')->get(),
+            'shelves' => Shelf::orderBy('name')->get(),
+        ];
+    }
+
+    private function validated(Request $request, ?Book $book = null): array
+    {
+        $data = $request->validate([
+            'isbn' => ['nullable', 'string', 'max:32'],
+            'title' => ['required', 'string', 'max:255'],
+            'subtitle' => ['nullable', 'string', 'max:255'],
+            'publisher' => ['nullable', 'string', 'max:255'],
+            'publication_year' => ['nullable', 'integer', 'between:1450,'.(now()->year + 2)],
+            'edition' => ['nullable', 'string', 'max:255'],
+            'page_count' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'language' => ['nullable', 'string', 'max:10'],
+            'cover_url' => ['nullable', 'url', 'starts_with:https://', 'max:2048'],
+            'description' => ['nullable', 'string', 'max:30000'],
+            'classification_id' => ['required', 'integer', 'exists:classifications,id'],
+            'authors' => ['nullable', 'string', 'max:3000'],
+            'keywords_text' => ['nullable', 'string', 'max:3000'],
+        ]);
+
+        $isbnInput = trim((string) ($data['isbn'] ?? ''));
+        $isbn13 = Isbn::toIsbn13($isbnInput);
+
+        if ($isbnInput !== '' && ! $isbn13) {
+            throw ValidationException::withMessages(['isbn' => 'Bitte eine gültige ISBN-10 oder ISBN-13 eingeben.']);
+        }
+
+        if ($isbn13) {
+            $existing = Book::where('isbn13', $isbn13)->when($book, fn ($q) => $q->whereKeyNot($book->id))->first();
+            if ($existing) {
+                throw ValidationException::withMessages(['isbn' => 'Diese Ausgabe existiert bereits (Buch #'.$existing->id.'). Bitte dort ein weiteres Exemplar hinzufügen.']);
+            }
+        }
+
+        unset($data['isbn'], $data['authors'], $data['keywords_text']);
+        $data['isbn13'] = $isbn13;
+        $data['isbn10'] = strlen(preg_replace('/[^0-9X]/i', '', $isbnInput)) === 10
+            ? strtoupper(preg_replace('/[^0-9X]/i', '', $isbnInput)) : null;
+
+        return $data;
+    }
+
+    private function validateCopy(Request $request): void
+    {
+        $request->validate([
+            'owner_id' => ['required', 'integer', 'exists:owners,id'],
+            'location_id' => ['required', 'integer', 'exists:locations,id'],
+            'shelf_id' => ['nullable', 'integer', Rule::exists('shelves', 'id')->where('location_id', $request->input('location_id'))],
+        ]);
+    }
+
+    private function syncMetadata(Book $book, Request $request): void
+    {
+        $authors = collect(preg_split('/[,;]+/u', (string) $request->input('authors', '')))
+            ->map(fn ($value) => trim($value))->filter()->unique()->take(20);
+        $book->people()->detach();
+        foreach ($authors as $name) {
+            $person = Person::firstOrCreate(['name' => $name]);
+            $book->people()->attach($person->id, ['role' => 'author']);
+        }
+
+        $keywords = collect(preg_split('/[,;]+/u', (string) $request->input('keywords_text', '')))
+            ->map(fn ($value) => trim($value))->filter()->unique(fn ($value) => Str::lower($value))->take(30);
+        $ids = [];
+        foreach ($keywords as $name) {
+            $normalized = Str::lower(preg_replace('/\s+/u', ' ', $name));
+            $ids[] = Keyword::firstOrCreate(['normalized_name' => $normalized], ['name' => $name])->id;
+        }
+        $book->keywords()->sync($ids);
+    }
+}

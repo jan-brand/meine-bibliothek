@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Book;
+use App\Models\Copy;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class CopyController extends Controller
+{
+    public function store(Request $request, Book $book)
+    {
+        $data = $this->validated($request);
+        $book->copies()->create($data);
+
+        return back()->with('success', 'Exemplar hinzugefügt.');
+    }
+
+    public function update(Request $request, Copy $copy)
+    {
+        $copy->update($this->validated($request));
+
+        return back()->with('success', 'Exemplar aktualisiert.');
+    }
+
+    public function destroy(Copy $copy)
+    {
+        $copy->delete();
+
+        return back()->with('success', 'Exemplar in den Papierkorb verschoben.');
+    }
+
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'owner_id' => ['required', 'integer', 'exists:owners,id'],
+            'location_id' => ['required', 'integer', 'exists:locations,id'],
+            'shelf_id' => ['nullable', 'integer', Rule::exists('shelves', 'id')->where('location_id', $request->input('location_id'))],
+            'condition_note' => ['nullable', 'string', 'max:3000'],
+        ]);
+    }
+}
