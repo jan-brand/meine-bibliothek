@@ -8,6 +8,8 @@ jobs:
   laravel:
     runs-on: ubuntu-latest
     steps:
+      - name: Initialize SHA-256 Git repository
+        run: git init --object-format=sha256 .
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.head_ref || github.ref_name }}
