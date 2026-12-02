@@ -32,7 +32,7 @@ final class Isbn
 
     private static function valid13(string $isbn): bool
     {
-        if (! ctype_digit($isbn)) {
+        if (! ctype_digit($isbn) || ! preg_match('/^97[89]/', $isbn)) {
             return false;
         }
 
