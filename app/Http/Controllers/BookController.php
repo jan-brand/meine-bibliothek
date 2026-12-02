@@ -193,9 +193,9 @@ class BookController extends Controller
         }
 
         if ($isbn13) {
-            $existing = Book::where('isbn13', $isbn13)->when($book, fn ($q) => $q->whereKeyNot($book->id))->first();
+            $existing = Book::withTrashed()->where('isbn13', $isbn13)->when($book, fn ($q) => $q->where('id', '!=', $book->id))->first();
             if ($existing) {
-                throw ValidationException::withMessages(['isbn' => 'Diese Ausgabe existiert bereits (Buch #'.$existing->id.'). Bitte dort ein weiteres Exemplar hinzufügen.']);
+                throw ValidationException::withMessages(['isbn' => 'Diese Ausgabe existiert bereits (Buch #'.$existing->id.'). Bitte den vorhandenen Eintrag verwenden bzw. aus dem Papierkorb wiederherstellen.']);
             }
         }
 
