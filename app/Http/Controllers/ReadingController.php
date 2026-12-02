@@ -42,9 +42,28 @@ class ReadingController extends Controller
         return back()->with('success', 'Anmerkung gespeichert.');
     }
 
+    public function updateAnnotation(Request $request, Annotation $annotation)
+    {
+        abort_unless($annotation->user_id === $request->user()->id, 403);
+        abort_unless(Book::whereKey($annotation->book_id)->exists(), 404);
+
+        $data = $request->validate([
+            'body' => ['required', 'string', 'max:10000'],
+            'is_shared' => ['sometimes', 'boolean'],
+        ]);
+
+        $annotation->update([
+            'body' => $data['body'],
+            'is_shared' => $request->boolean('is_shared'),
+        ]);
+
+        return back()->with('success', 'Anmerkung aktualisiert.');
+    }
+
     public function destroyAnnotation(Request $request, Annotation $annotation)
     {
         abort_unless($annotation->user_id === $request->user()->id, 403);
+        abort_unless(Book::whereKey($annotation->book_id)->exists(), 404);
         $annotation->delete();
 
         return back()->with('success', 'Anmerkung gelöscht.');
