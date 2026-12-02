@@ -118,4 +118,24 @@ class LibraryTest extends TestCase
 
         $this->assertSame(0, $book->copies()->count());
     }
+    public function test_combined_filters_match_the_same_copy(): void
+    {
+        $user = User::factory()->create();
+        $book = Book::create([
+            'title' => 'Filtertest',
+            'classification_id' => Classification::firstOrFail()->id,
+        ]);
+        $owners = Owner::orderBy('id')->get();
+        $locations = Location::orderBy('id')->get();
+        $book->copies()->create(['owner_id' => $owners[0]->id, 'location_id' => $locations[0]->id]);
+        $book->copies()->create(['owner_id' => $owners[1]->id, 'location_id' => $locations[1]->id]);
+
+        $this->actingAs($user)->get(route('books.index', [
+            'owner' => $owners[0]->id, 'location' => $locations[1]->id,
+        ]))->assertOk()->assertDontSee('Filtertest');
+
+        $this->actingAs($user)->get(route('books.index', [
+            'owner' => $owners[0]->id, 'location' => $locations[0]->id,
+        ]))->assertOk()->assertSee('Filtertest');
+    }
 }
