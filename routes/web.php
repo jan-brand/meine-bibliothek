@@ -28,6 +28,7 @@ Route::middleware('auth')->group(function () {
 
     Route::put('/books/{book}/reading', [ReadingController::class, 'status'])->name('reading.status');
     Route::post('/books/{book}/annotations', [ReadingController::class, 'annotate'])->name('annotations.store');
+    Route::put('/annotations/{annotation}', [ReadingController::class, 'updateAnnotation'])->name('annotations.update');
     Route::delete('/annotations/{annotation}', [ReadingController::class, 'destroyAnnotation'])->name('annotations.destroy');
 
     Route::post('/shelves', [ShelfController::class, 'store'])->name('shelves.store');
