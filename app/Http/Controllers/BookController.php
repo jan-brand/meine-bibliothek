@@ -26,16 +26,18 @@ class BookController extends Controller
             });
         }
 
-        if ($owner = $request->query('owner')) {
-            $query->whereHas('copies', fn ($q) => $q->where('owner_id', $owner));
-        }
+        $copyFilters = array_filter([
+            'owner_id' => $request->query('owner'),
+            'location_id' => $request->query('location'),
+            'shelf_id' => $request->query('shelf'),
+        ], fn ($value) => $value !== null && $value !== '');
 
-        if ($location = $request->query('location')) {
-            $query->whereHas('copies', fn ($q) => $q->where('location_id', $location));
-        }
-
-        if ($shelf = $request->query('shelf')) {
-            $query->whereHas('copies', fn ($q) => $q->where('shelf_id', $shelf));
+        if ($copyFilters) {
+            $query->whereHas('copies', function ($copies) use ($copyFilters) {
+                foreach ($copyFilters as $column => $value) {
+                    $copies->where($column, $value);
+                }
+            });
         }
 
         if ($classification = $request->query('classification')) {
@@ -72,7 +74,7 @@ class BookController extends Controller
             'books' => $query->paginate(20)->withQueryString(),
             'owners' => Owner::orderBy('name')->get(),
             'locations' => Location::orderBy('name')->get(),
-            'shelves' => Shelf::orderBy('name')->get(),
+            'shelves' => Shelf::with('location')->orderBy('name')->get(),
             'classifications' => Classification::orderBy('code')->get(),
             'keywords' => Keyword::orderBy('name')->get(),
         ]);
@@ -110,7 +112,7 @@ class BookController extends Controller
     public function show(Book $book)
     {
         $book->load([
-            'classification.parent',
+            'classification.parent.parent',
             'people',
             'keywords',
             'copies.owner',
@@ -220,7 +222,7 @@ class BookController extends Controller
     {
         $authors = collect(preg_split('/[,;]+/u', (string) $request->input('authors', '')))
             ->map(fn ($value) => trim($value))->filter()->unique()->take(20);
-        $book->people()->detach();
+        $book->people()->wherePivot('role', 'author')->detach();
         foreach ($authors as $name) {
             $person = Person::firstOrCreate(['name' => $name]);
             $book->people()->attach($person->id, ['role' => 'author']);
@@ -233,6 +235,6 @@ class BookController extends Controller
             $normalized = Str::lower(preg_replace('/\s+/u', ' ', $name));
             $ids[] = Keyword::firstOrCreate(['normalized_name' => $normalized], ['name' => $name])->id;
         }
-        $book->keywords()->sync($ids);
+        $book->keywords()->sync(array_unique($ids));
     }
 }
