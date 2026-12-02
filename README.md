@@ -9,12 +9,13 @@ Ein gemeinsamer, privat betriebener Bibliothekskatalog auf **Laravel 13 (PHP 8.3
 - Bibliografische Buchausgaben und separat verwaltete physische Exemplare
 - Unabhängige Besitzer, Standorte und optionale Regale
 - ISBN-10/ISBN-13-Prüfzifferprüfung mit einheitlicher ISBN-13-Speicherung und Dublettenhinweis
+- ISBN-Metadatenvorschläge der DNB (SRU/MARC21), Open Library und Google Books, feldweise priorisiert; vor dem Speichern kontrollierbar
 - Manuelle Bucherfassung, Autoren, DDC-Hauptklassen und gemeinsame Schlagwortliste
 - Kamerascan mit nativer `BarcodeDetector`-API, wo der Browser dies unterstützt
 - Persönliche Lesestatus (für beide sichtbar), Leseliste und private/geteilte Anmerkungen
 - Hell gestaltete, responsive „Modern Heritage“-Oberfläche
 
-**Noch nicht implementiert:** DNB-/Open-Library-/Google-Books-Import, Coveransicht, vollständige DDC-Unterklassen, Änderungsprotokoll-Einträge, Papierkorb-Rückholung, durchgehender Serienerfassungsmodus, Accountverwaltung im Webinterface und vollständige Bearbeitung/Umstellung der Sichtbarkeit vorhandener Anmerkungen. Die entsprechenden Datenbankgrundlagen sind teilweise angelegt.
+**Noch nicht implementiert:** Dauerhafte Feld-Provenienz beim Import, Coveransicht, vollständige DDC-Unterklassen, Änderungsprotokoll-Einträge, Papierkorb-Rückholung, durchgehender Serienerfassungsmodus, Accountverwaltung im Webinterface und vollständige Bearbeitung/Umstellung der Sichtbarkeit vorhandener Anmerkungen. Die entsprechenden Datenbankgrundlagen sind teilweise angelegt. Externe Schnittstellen benötigen eine erreichbare Internetverbindung; ihre Verfügbarkeit und Lizenzbedingungen sind vor Produktivbetrieb zu prüfen.
 
 ## Installation
 
