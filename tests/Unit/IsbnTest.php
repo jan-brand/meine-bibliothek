@@ -17,6 +17,11 @@ class IsbnTest extends TestCase
         $this->assertSame('9783161484100', Isbn::toIsbn13('3-16-148410-X'));
     }
 
+    public function test_rejects_non_book_ean(): void
+    {
+        $this->assertNull(Isbn::toIsbn13('4006381333931'));
+    }
+
     public function test_rejects_bad_check_digits(): void
     {
         $this->assertNull(Isbn::toIsbn13('9783161484101'));
