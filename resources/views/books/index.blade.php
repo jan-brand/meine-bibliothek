@@ -1,0 +1,108 @@
+@extends('layouts.app')
+
+@section('title', 'Bibliothekskatalog')
+
+@section('content')
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Die gemeinsame Sammlung</p>
+        <h1>Bibliothekskatalog</h1>
+        <p class="subtitle">Bücher finden, entdecken und verwalten.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ route('books.create') }}">+ Buch hinzufügen</a>
+</div>
+<section class="panel">
+    <form method="GET" action="{{ route('books.index') }}">
+        <div class="filter-bar">
+            <div class="field">
+                <label for="q">Suche</label>
+                <input class="input" id="q" name="q" value="{{ request('q') }}" placeholder="Titel, Autor, ISBN oder Schlagwort">
+            </div>
+            <div class="field">
+                <label for="sort">Sortierung</label>
+                <select id="sort" name="sort">
+                    @foreach (['title' => 'Titel A–Z', 'author' => 'Autor A–Z', 'year' => 'Erscheinungsjahr (neueste)', 'newest' => 'Zuletzt erfasst'] as $value => $label)
+                        <option value="{{ $value }}" @selected(request('sort','title') === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Suchen</button>
+        </div>
+        <div class="filter-grid">
+            <div class="field">
+                <label for="owner">Besitzer</label>
+                <select id="owner" name="owner"><option value="">Alle Besitzer</option>
+                    @foreach ($owners as $owner)<option value="{{ $owner->id }}" @selected(request('owner') == $owner->id)>{{ $owner->name }}</option>@endforeach
+                </select>
+            </div>
+            <div class="field">
+                <label for="location">Standort</label>
+                <select id="location" name="location"><option value="">Alle Standorte</option>
+                    @foreach ($locations as $location)<option value="{{ $location->id }}" @selected(request('location') == $location->id)>{{ $location->name }}</option>@endforeach
+                </select>
+            </div>
+            <div class="field">
+                <label for="shelf">Regal</label>
+                <select id="shelf" name="shelf"><option value="">Alle Regale</option>
+                    @foreach ($shelves as $shelf)<option value="{{ $shelf->id }}" @selected(request('shelf') == $shelf->id)>{{ $shelf->name }} ({{ $shelf->location->name ?? '' }})</option>@endforeach
+                </select>
+            </div>
+            <div class="field">
+                <label for="classification">Klassifikation</label>
+                <select id="classification" name="classification"><option value="">Alle Kategorien</option>
+                    @foreach ($classifications as $classification)<option value="{{ $classification->id }}" @selected(request('classification') == $classification->id)>{{ $classification->code }} · {{ $classification->name }}</option>@endforeach
+                </select>
+            </div>
+            <div class="field">
+                <label for="keyword">Schlagwort</label>
+                <select id="keyword" name="keyword"><option value="">Alle Schlagwörter</option>
+                    @foreach ($keywords as $keyword)<option value="{{ $keyword->id }}" @selected(request('keyword') == $keyword->id)>{{ $keyword->name }}</option>@endforeach
+                </select>
+            </div>
+            <div class="field">
+                <label for="language">Sprache</label>
+                <input class="input" id="language" name="language" value="{{ request('language') }}" placeholder="z. B. de">
+            </div>
+            <div class="field" style="align-self:end">
+                <a href="{{ route('books.index') }}" class="btn btn-outline">Filter zurücksetzen</a>
+            </div>
+        </div>
+    </form>
+    <hr class="divider">
+    <p class="subtitle" style="margin-bottom:12px">{{ $books->total() }} Buchausgabe(n) gefunden · Tabellenansicht</p>
+    <div class="table-scroll">
+        <table class="book-table">
+            <thead><tr><th>Cover</th><th>Titel / Autor</th><th>Jahr</th><th>Klassifikation</th><th>Exemplare</th></tr></thead>
+            <tbody>
+            @forelse ($books as $book)
+                <tr>
+                    <td>
+                        @if ($book->cover_url)
+                            <img class="cover-thumb" src="{{ $book->cover_url }}" alt="Cover von {{ $book->title }}" loading="lazy">
+                        @else
+                            <span class="cover-thumb cover-placeholder" aria-hidden="true">❦</span>
+                        @endif
+                    </td>
+                    <td><a class="book-title" href="{{ route('books.show', $book) }}">{{ $book->title }}</a>
+                        @if ($book->subtitle)<div class="muted">{{ $book->subtitle }}</div>@endif
+                        <div class="muted" style="font-size:.8rem">{{ $book->people->where('pivot.role','author')->pluck('name')->join(', ') ?: 'Ohne Autorenangabe' }}</div>
+                    </td>
+                    <td>{{ $book->publication_year ?: '–' }}</td>
+                    <td><small>{{ $book->classification?->code }} · {{ $book->classification?->name }}</small></td>
+                    <td>{{ $book->copies_count }}</td>
+                </tr>
+            @empty
+                <tr><td colspan="5"><div class="empty">Keine Bücher gefunden. <a href="{{ route('books.create') }}">Erstes Buch erfassen</a>.</div></td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+    @if ($books->hasPages())
+        <nav class="pagination" aria-label="Seitennavigation">
+            @if ($books->onFirstPage())<span class="muted">← Zurück</span>@else<a href="{{ $books->previousPageUrl() }}">← Zurück</a>@endif
+            <span>Seite {{ $books->currentPage() }} von {{ $books->lastPage() }}</span>
+            @if ($books->hasMorePages())<a href="{{ $books->nextPageUrl() }}">Weiter →</a>@else<span class="muted">Weiter →</span>@endif
+        </nav>
+    @endif
+</section>
+@endsection

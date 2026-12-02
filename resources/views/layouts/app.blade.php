@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'Katalog') · {{ config('app.name', 'Meine Bibliothek') }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body>
+<header class="site-header">
+    <div class="site-header__inner">
+        <a class="brand" href="{{ route('books.index') }}"><span class="brand-symbol">❦</span> Meine Bibliothek</a>
+        @auth
+            <nav class="nav-links" aria-label="Hauptnavigation">
+                <a href="{{ route('books.index') }}">Katalog</a>
+                <a href="{{ route('books.create') }}">Buch hinzufügen</a>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button class="nav-button" type="submit">Abmelden</button>
+                </form>
+            </nav>
+        @endauth
+    </div>
+</header>
+<main class="container">
+    @if (session('success'))
+        <div class="flash" role="status">{{ session('success') }}</div>
+    @endif
+    @if ($errors->any())
+        <div class="errors" role="alert">
+            <strong>Bitte überprüfe deine Angaben:</strong>
+            <ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+        </div>
+    @endif
+    @yield('content')
+</main>
+</body>
+</html>
