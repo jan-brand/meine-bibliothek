@@ -144,6 +144,18 @@
         </section>
         <section class="panel">
             <details>
+                <summary>Metadatenquellen</summary>
+                @foreach ($sources as $source)
+                    <div class="reading-row">
+                        <span>{{ $source->field_name }} · {{ ['dnb'=>'DNB','open_library'=>'Open Library','google_books'=>'Google Books'][$source->source] ?? $source->source }}<br><small>{{ $source->retrieved_value }}</small></span>
+                        <small>{{ $source->confirmed_at ? 'Übereinstimmend' : 'Alternativ / geändert' }}</small>
+                    </div>
+                @endforeach
+                @if ($sources->isEmpty())<p class="muted">Keine externen Quellen dokumentiert.</p>@endif
+            </details>
+        </section>
+        <section class="panel">
+            <details>
                 <summary>Änderungsverlauf</summary>
                 @php($actions = ['created' => 'Angelegt', 'updated' => 'Bearbeitet', 'deleted' => 'Entfernt', 'restored' => 'Wiederhergestellt'])
                 @forelse ($history as $event)
