@@ -19,6 +19,7 @@ class CopyController extends Controller
 
     public function update(Request $request, Copy $copy)
     {
+        abort_unless($copy->book()->exists(), 404);
         $copy->update($this->validated($request));
 
         return back()->with('success', 'Exemplar aktualisiert.');
@@ -26,6 +27,7 @@ class CopyController extends Controller
 
     public function destroy(Copy $copy)
     {
+        abort_unless($copy->book()->exists(), 404);
         $copy->delete();
 
         return back()->with('success', 'Exemplar in den Papierkorb verschoben.');
