@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{AuthController, BookController, BookMetadataController, CopyController, ReadingController, ShelfController};
+use App\Http\Controllers\{AuthController, BookController, BookMetadataController, CopyController, ReadingController, ShelfController, TrashController};
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/books');
@@ -11,6 +11,10 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/trash', [TrashController::class, 'index'])->name('trash.index');
+    Route::post('/trash/books/{id}/restore', [TrashController::class, 'restoreBook'])->whereNumber('id')->name('trash.books.restore');
+    Route::post('/trash/copies/{id}/restore', [TrashController::class, 'restoreCopy'])->whereNumber('id')->name('trash.copies.restore');
+
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/books', [BookController::class, 'index'])->name('books.index');
