@@ -259,5 +259,16 @@ class BookController extends Controller
             $ids[] = Keyword::firstOrCreate(['normalized_name' => $normalized], ['name' => $name])->id;
         }
         $book->keywords()->sync(array_unique($ids));
+
+        $lookup = $request->session()->get('catalog.metadata_lookup', []);
+        if ($book->isbn13 && ($lookup['isbn13'] ?? null) === $book->isbn13) {
+            foreach ($lookup['keyword_authorities'] ?? [] as $authority) {
+                $normalized = Str::lower(Str::squish($authority['name']));
+                $keyword = Keyword::whereIn('id', $ids)->where('normalized_name', $normalized)->first();
+                if ($keyword && ! $keyword->gnd_id && ! Keyword::where('gnd_id', $authority['gnd_id'])->exists()) {
+                    $keyword->update(['gnd_id' => $authority['gnd_id']]);
+                }
+            }
+        }
     }
 }
