@@ -15,6 +15,7 @@
             <nav class="nav-links" aria-label="Hauptnavigation">
                 <a href="{{ route('books.index') }}">Katalog</a>
                 <a href="{{ route('books.create') }}">Buch hinzufügen</a>
+                <a href="{{ route('trash.index') }}">Papierkorb</a>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button class="nav-button" type="submit">Abmelden</button>
