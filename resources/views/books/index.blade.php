@@ -13,6 +13,7 @@
 </div>
 <section class="panel">
     <form method="GET" action="{{ route('books.index') }}">
+        <input type="hidden" name="view" value="{{ request('view') === 'covers' ? 'covers' : 'table' }}">
         <div class="filter-bar">
             <div class="field">
                 <label for="q">Suche</label>
@@ -69,7 +70,31 @@
         </div>
     </form>
     <hr class="divider">
-    <p class="subtitle" style="margin-bottom:12px">{{ $books->total() }} Buchausgabe(n) gefunden · Tabellenansicht</p>
+    <div class="button-row" style="justify-content:space-between;margin-bottom:16px">
+        <p class="subtitle">{{ $books->total() }} Buchausgabe(n) gefunden</p>
+        <div class="button-row">
+            <a class="btn {{ request('view') !== 'covers' ? 'btn-primary' : 'btn-outline' }} btn-sm" href="{{ route('books.index', array_merge(request()->except('page'), ['view'=>'table'])) }}">Tabelle</a>
+            <a class="btn {{ request('view') === 'covers' ? 'btn-primary' : 'btn-outline' }} btn-sm" href="{{ route('books.index', array_merge(request()->except('page'), ['view'=>'covers'])) }}">Coveransicht</a>
+        </div>
+    </div>
+    @if (request('view') === 'covers')
+        <div class="cover-grid">
+            @forelse ($books as $book)
+                <a class="cover-card" href="{{ route('books.show', $book) }}">
+                    @if ($book->cover_url)
+                        <img class="cover-large" src="{{ $book->cover_url }}" alt="Cover von {{ $book->title }}" loading="lazy" referrerpolicy="no-referrer">
+                    @else
+                        <span class="cover-large cover-placeholder" aria-hidden="true">❦</span>
+                    @endif
+                    <span class="book-title">{{ $book->title }}</span>
+                    <small>{{ $book->people->where('pivot.role','author')->pluck('name')->join(', ') }}</small>
+                    <small>{{ $book->copies_count }} Exemplar(e)</small>
+                </a>
+            @empty
+                <p class="muted">Keine Bücher gefunden.</p>
+            @endforelse
+        </div>
+    @else
     <div class="table-scroll">
         <table class="book-table">
             <thead><tr><th>Cover</th><th>Titel / Autor</th><th>Jahr</th><th>Klassifikation</th><th>Exemplare</th></tr></thead>
@@ -97,6 +122,7 @@
             </tbody>
         </table>
     </div>
+    @endif
     @if ($books->hasPages())
         <nav class="pagination" aria-label="Seitennavigation">
             @if ($books->onFirstPage())<span class="muted">← Zurück</span>@else<a href="{{ $books->previousPageUrl() }}">← Zurück</a>@endif
