@@ -115,3 +115,9 @@ button:focus-visible, a:focus-visible { outline:3px solid var(--gold); outline-o
     .brand { font-size:1.35rem; }
     .nav-links { font-size:.75rem; }
 }
+
+.cover-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:24px; }
+.cover-card { display:flex; flex-direction:column; align-items:start; gap:5px; min-width:0; overflow-wrap:anywhere; }
+.cover-card .cover-large { width:100%; max-width:180px; }
+.cover-card .book-title { line-height:1.15; }
+.site-header__inner,.nav-links { flex-wrap:wrap; }
