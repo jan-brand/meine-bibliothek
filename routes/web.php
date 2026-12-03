@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{AuthController, BookController, BookMetadataController, CatalogSettingsController, CopyController, ReadingController, ShelfController, TrashController};
+use App\Http\Controllers\{AuthController, BookController, BookMetadataController, CatalogSettingsController, CatalogExportController, CopyController, ReadingController, ShelfController, TrashController};
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/books');
@@ -11,6 +11,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/export/catalog.csv', [CatalogExportController::class, 'download'])->name('catalog.export');
     Route::get('/settings/catalog', [CatalogSettingsController::class, 'index'])->name('settings.catalog');
     Route::post('/settings/catalog/{type}', [CatalogSettingsController::class, 'save'])->name('settings.store');
     Route::put('/settings/catalog/{type}/{id}', [CatalogSettingsController::class, 'save'])->whereNumber('id')->name('settings.update');
