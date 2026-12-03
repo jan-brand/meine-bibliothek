@@ -106,6 +106,18 @@ class BookController extends Controller
             return $book;
         });
 
+        if ($request->boolean('continue_scanning')) {
+            $request->session()->put('catalog.capture_defaults', [
+                'owner_id' => $request->integer('owner_id'),
+                'location_id' => $request->integer('location_id'),
+                'shelf_id' => $request->filled('shelf_id') ? $request->integer('shelf_id') : null,
+            ]);
+
+            return redirect()->route('books.create')->with('success', 'Buch gespeichert. Das nächste Buch kann erfasst werden.');
+        }
+
+        $request->session()->forget('catalog.capture_defaults');
+
         return redirect()->route('books.show', $book)->with('success', 'Buch und Exemplar wurden angelegt.');
     }
 
