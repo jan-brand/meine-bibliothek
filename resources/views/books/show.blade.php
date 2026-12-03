@@ -142,6 +142,20 @@
                 <button class="btn btn-primary" type="submit">Exemplar hinzufügen</button>
             </form>
         </section>
+        <section class="panel">
+            <details>
+                <summary>Änderungsverlauf</summary>
+                @php($actions = ['created' => 'Angelegt', 'updated' => 'Bearbeitet', 'deleted' => 'Entfernt', 'restored' => 'Wiederhergestellt'])
+                @forelse ($history as $event)
+                    <div class="reading-row">
+                        <span>{{ $event->entity_type === 'books' ? 'Buchausgabe' : 'Exemplar #'.$event->entity_id }} · {{ $actions[$event->action] ?? $event->action }}<br><small>{{ $event->actor ?? 'System' }}</small></span>
+                        <small>{{ \Illuminate\Support\Carbon::parse($event->created_at)->format('d.m.Y H:i') }}</small>
+                    </div>
+                @empty
+                    <p class="muted">Noch kein Änderungsverlauf vorhanden.</p>
+                @endforelse
+            </details>
+        </section>
     </div>
 
     <aside class="stack">
