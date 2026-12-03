@@ -51,6 +51,9 @@
             <h2>Inhaltliche Erschließung</h2>
             <p class="eyebrow">Klassifikation</p>
             <p>
+                @if ($book->classification?->parent?->parent)
+                    {{ $book->classification->parent->parent->code }} · {{ $book->classification->parent->parent->name }} /
+                @endif
                 @if ($book->classification?->parent)
                     {{ $book->classification->parent->code }} · {{ $book->classification->parent->name }} /
                 @endif
@@ -184,6 +187,15 @@
                     <div class="note__meta"><span>{{ $note->user?->name }}</span><span>{{ $note->is_shared ? 'Geteilt' : 'Privat' }}</span></div>
                     <p>{{ $note->body }}</p>
                     @if ($note->user_id === auth()->id())
+                        <details>
+                            <summary>Anmerkung bearbeiten</summary>
+                            <form action="{{ route('annotations.update', $note) }}" method="POST" class="stack">
+                                @csrf @method('PUT')
+                                <div class="field"><label for="note-{{ $note->id }}">Text</label><textarea id="note-{{ $note->id }}" name="body" required maxlength="10000">{{ $note->body }}</textarea></div>
+                                <label><input type="checkbox" name="is_shared" value="1" @checked($note->is_shared)> Für beide sichtbar</label>
+                                <button class="btn btn-primary btn-sm">Änderungen speichern</button>
+                            </form>
+                        </details>
                         <form action="{{ route('annotations.destroy', $note) }}" method="POST">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-danger btn-sm">Löschen</button>
