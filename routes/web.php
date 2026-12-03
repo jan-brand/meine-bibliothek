@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{AuthController, BookController, BookMetadataController, CopyController, ReadingController, ShelfController, TrashController};
+use App\Http\Controllers\{AuthController, BookController, BookMetadataController, CatalogSettingsController, CopyController, ReadingController, ShelfController, TrashController};
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/books');
@@ -11,6 +11,12 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/settings/catalog', [CatalogSettingsController::class, 'index'])->name('settings.catalog');
+    Route::post('/settings/catalog/{type}', [CatalogSettingsController::class, 'save'])->name('settings.store');
+    Route::put('/settings/catalog/{type}/{id}', [CatalogSettingsController::class, 'save'])->whereNumber('id')->name('settings.update');
+    Route::post('/settings/keywords/{keyword}/merge', [CatalogSettingsController::class, 'mergeKeywords'])->name('settings.keywords.merge');
+    Route::delete('/settings/keywords/{keyword}', [CatalogSettingsController::class, 'destroyKeyword'])->name('settings.keywords.destroy');
+
     Route::get('/trash', [TrashController::class, 'index'])->name('trash.index');
     Route::post('/trash/books/{id}/restore', [TrashController::class, 'restoreBook'])->whereNumber('id')->name('trash.books.restore');
     Route::post('/trash/copies/{id}/restore', [TrashController::class, 'restoreCopy'])->whereNumber('id')->name('trash.copies.restore');
