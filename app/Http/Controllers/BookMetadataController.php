@@ -32,10 +32,17 @@ class BookMetadataController extends Controller
             ]);
         }
 
+        $result = $service->lookup($isbn);
+        $request->session()->put('catalog.metadata_lookup', [
+            'isbn13' => $isbn,
+            'suggestions' => $result['suggestions'],
+            'fetched_at' => now()->toDateTimeString(),
+        ]);
+
         return response()->json([
             'isbn13' => $isbn,
             'existing' => null,
-            ...$service->lookup($isbn),
+            ...$result,
         ]);
     }
 }
