@@ -23,6 +23,7 @@ class CatalogSettingsController extends Controller
             'owners' => Owner::orderBy('name')->get(),
             'locations' => Location::orderBy('name')->get(),
             'shelves' => Shelf::with('location')->orderBy('name')->get(),
+            'allKeywords' => Keyword::orderBy('name')->get(),
             'keywords' => Keyword::withCount('books')->orderBy('name')->paginate(50),
         ]);
     }
@@ -52,6 +53,14 @@ class CatalogSettingsController extends Controller
         $model->fill($data)->save();
 
         return redirect()->route('settings.catalog')->with('success', 'Eintrag gespeichert.');
+    }
+
+    public function destroyKeyword(Keyword $keyword)
+    {
+        abort_if(DB::table('book_keyword')->where('keyword_id', $keyword->id)->exists(), 422, 'Das Schlagwort wird noch verwendet.');
+        $keyword->delete();
+
+        return redirect()->route('settings.catalog')->with('success', 'Schlagwort gelöscht.');
     }
 
     public function mergeKeywords(Request $request, Keyword $keyword)
