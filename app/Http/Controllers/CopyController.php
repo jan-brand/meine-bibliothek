@@ -14,6 +14,17 @@ class CopyController extends Controller
         $data = $this->validated($request);
         $book->copies()->create($data);
 
+        if ($request->boolean('continue_scanning')) {
+            $request->session()->put('catalog.capture_defaults', [
+                'owner_id' => (int) $data['owner_id'],
+                'location_id' => (int) $data['location_id'],
+                'shelf_id' => isset($data['shelf_id']) ? (int) $data['shelf_id'] : null,
+            ]);
+            $request->session()->forget('catalog.metadata_lookup');
+
+            return redirect()->route('books.create')->with('success', 'Exemplar gespeichert. Das nächste Buch kann erfasst werden.');
+        }
+
         return back()->with('success', 'Exemplar hinzugefügt.');
     }
 
