@@ -115,31 +115,35 @@
                 </table>
             </div>
             <hr class="divider">
-            <h3>Weiteres Exemplar hinzufügen</h3>
+            <h3 id="add-copy">Weiteres Exemplar hinzufügen</h3>
+            @if (request()->boolean('capture'))
+                <p class="help">Diese Ausgabe ist bereits vorhanden. Bitte die Zuordnung des zusätzlichen Exemplars prüfen.</p>
+            @endif
             <form action="{{ route('copies.store', $book) }}" method="POST" class="inline-form">
                 @csrf
                 <div class="field">
                     <label for="new-copy-owner">Besitzer *</label>
                     <select id="new-copy-owner" name="owner_id" required>
                         <option value="">Bitte wählen</option>
-                        @foreach ($owners as $owner)<option value="{{ $owner->id }}">{{ $owner->name }}</option>@endforeach
+                        @foreach ($owners as $owner)<option value="{{ $owner->id }}" @selected(request()->boolean('capture') && session('catalog.capture_defaults.owner_id') == $owner->id)>{{ $owner->name }}</option>@endforeach
                     </select>
                 </div>
                 <div class="field">
                     <label for="new-copy-location">Standort *</label>
                     <select id="new-copy-location" name="location_id" data-location-select required>
                         <option value="">Bitte wählen</option>
-                        @foreach ($locations as $location)<option value="{{ $location->id }}">{{ $location->name }}</option>@endforeach
+                        @foreach ($locations as $location)<option value="{{ $location->id }}" @selected(request()->boolean('capture') && session('catalog.capture_defaults.location_id') == $location->id)>{{ $location->name }}</option>@endforeach
                     </select>
                 </div>
                 <div class="field">
                     <label for="new-copy-shelf">Regal</label>
                     <select id="new-copy-shelf" name="shelf_id" data-shelf-select>
                         <option value="">Ohne Regal</option>
-                        @foreach ($shelves as $shelf)<option value="{{ $shelf->id }}" data-location-id="{{ $shelf->location_id }}">{{ $shelf->name }}</option>@endforeach
+                        @foreach ($shelves as $shelf)<option value="{{ $shelf->id }}" data-location-id="{{ $shelf->location_id }}" @selected(request()->boolean('capture') && session('catalog.capture_defaults.shelf_id') == $shelf->id)>{{ $shelf->name }}</option>@endforeach
                     </select>
                 </div>
                 <button class="btn btn-primary" type="submit">Exemplar hinzufügen</button>
+                <button class="btn btn-outline" type="submit" name="continue_scanning" value="1">Exemplar speichern und weiter erfassen</button>
             </form>
         </section>
         <section class="panel">
