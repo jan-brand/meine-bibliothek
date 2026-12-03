@@ -20,6 +20,8 @@ class BookMetadataLookup
 
         $fields = [];
         $suggestions = [];
+        $keywordAuthorities = $sources['dnb']['keyword_authorities'] ?? [];
+        unset($sources['dnb']['keyword_authorities']);
 
         foreach ($sources as $source => $data) {
             foreach ($data as $field => $value) {
@@ -34,7 +36,7 @@ class BookMetadataLookup
             }
         }
 
-        return ['fields' => $fields, 'suggestions' => $suggestions];
+        return ['fields' => $fields, 'suggestions' => $suggestions, 'keyword_authorities' => $keywordAuthorities];
     }
 
     private function fromDnb(string $isbn): array
@@ -109,6 +111,21 @@ class BookMetadataLookup
                         ?: Classification::where('code', $ddcMatch[0][0].'00')->first();
                 }
 
+                $keywordAuthorities = [];
+                foreach ($record->xpath('.//marc:datafield[@tag="650"]') ?: [] as $subject) {
+                    $subject->registerXPathNamespace('marc', 'http://www.loc.gov/MARC21/slim');
+                    $label = trim((string) ($subject->xpath('./marc:subfield[@code="a"]')[0] ?? ''), ' .;:/');
+                    if ($label === '') {
+                        continue;
+                    }
+                    foreach ($subject->xpath('./marc:subfield[@code="0"]') ?: [] as $identifier) {
+                        if (preg_match('~^(?:\(DE-588\)|https?://d-nb\.info/gnd/)([0-9][0-9X-]{2,30})$~i', trim((string) $identifier), $match)) {
+                            $keywordAuthorities[] = ['name' => $label, 'gnd_id' => strtoupper($match[1])];
+                            break;
+                        }
+                    }
+                }
+
                 $keywords = collect($subfields('650', 'a'))
                     ->map(fn ($v) => trim($v, ' .;:/'))->filter()->unique()->take(12)->join(', ');
 
@@ -122,6 +139,7 @@ class BookMetadataLookup
                     'language' => $language,
                     'classification_id' => $classification?->id,
                     'keywords_text' => $keywords ?: null,
+                    'keyword_authorities' => $keywordAuthorities ?: null,
                 ], fn ($v) => $v !== null && $v !== '');
             }
         } catch (Throwable $exception) {
