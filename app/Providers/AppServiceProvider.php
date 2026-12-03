@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Book;
+use App\Models\Copy;
+use App\Observers\CatalogObserver;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Book::observe(CatalogObserver::class);
+        Copy::observe(CatalogObserver::class);
     }
 }
