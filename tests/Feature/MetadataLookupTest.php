@@ -35,7 +35,7 @@ class MetadataLookupTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->getJson(route('books.metadata.lookup', ['isbn' => '3-16-148410-X']))
             ->assertOk()->assertJsonPath('existing.title', 'Vorhanden')
-            ->assertJsonPath('existing.url', route('books.show', $book));
+            ->assertJsonPath('existing.url', route('books.show', ['book' => $book, 'capture' => 1]));
         Http::assertNothingSent();
     }
 
