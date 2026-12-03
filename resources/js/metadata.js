@@ -56,6 +56,10 @@ document.querySelectorAll('[data-metadata-lookup]').forEach(button => {
                 credentials: 'same-origin',
             });
             const result = await response.json();
+            if (isbnInput.value.trim() !== isbn) {
+                show('ISBN geändert. Bitte Metadaten erneut abrufen.');
+                return;
+            }
 
             if (!response.ok) {
                 show(result.message || 'Die Metadaten konnten nicht abgerufen werden.');
@@ -66,7 +70,7 @@ document.querySelectorAll('[data-metadata-lookup]').forEach(button => {
                 show('Diese Buchausgabe ist bereits im Katalog: ' + result.existing.title);
                 if (result.existing.url) {
                     const link = document.createElement('a');
-                    link.href = result.existing.url;
+                    link.href = result.existing.url + '#add-copy';
                     link.className = 'btn btn-outline btn-sm';
                     link.textContent = 'Vorhandenes Buch öffnen und Exemplar hinzufügen';
                     alternatives.append(link);
