@@ -114,21 +114,21 @@
                 <label for="owner_id">Besitzer *</label>
                 <select name="owner_id" id="owner_id" required>
                     <option value="">Bitte wählen</option>
-                    @foreach ($owners as $owner)<option value="{{ $owner->id }}" @selected(old('owner_id') == $owner->id)>{{ $owner->name }}</option>@endforeach
+                    @foreach ($owners as $owner)<option value="{{ $owner->id }}" @selected(old('owner_id', session('catalog.capture_defaults.owner_id')) == $owner->id)>{{ $owner->name }}</option>@endforeach
                 </select>
             </div>
             <div class="field">
                 <label for="location_id">Standort *</label>
                 <select name="location_id" id="location_id" required data-location-select>
                     <option value="">Bitte wählen</option>
-                    @foreach ($locations as $location)<option value="{{ $location->id }}" @selected(old('location_id') == $location->id)>{{ $location->name }}</option>@endforeach
+                    @foreach ($locations as $location)<option value="{{ $location->id }}" @selected(old('location_id', session('catalog.capture_defaults.location_id')) == $location->id)>{{ $location->name }}</option>@endforeach
                 </select>
             </div>
             <div class="field">
                 <label for="shelf_id">Regal (optional)</label>
                 <select name="shelf_id" id="shelf_id" data-shelf-select>
                     <option value="">Ohne Regal</option>
-                    @foreach ($shelves as $shelf)<option value="{{ $shelf->id }}" data-location-id="{{ $shelf->location_id }}" @selected(old('shelf_id') == $shelf->id)>{{ $shelf->name }}</option>@endforeach
+                    @foreach ($shelves as $shelf)<option value="{{ $shelf->id }}" data-location-id="{{ $shelf->location_id }}" @selected(old('shelf_id', session('catalog.capture_defaults.shelf_id')) == $shelf->id)>{{ $shelf->name }}</option>@endforeach
                 </select>
             </div>
         </div>
@@ -137,6 +137,9 @@
     @endif
     <div class="button-row">
         <button class="btn btn-primary" type="submit">{{ $isEdit ? 'Änderungen speichern' : 'Buch und Exemplar speichern' }}</button>
+        @unless ($isEdit)
+            <button class="btn btn-outline" type="submit" name="continue_scanning" value="1">Speichern und nächstes Buch erfassen</button>
+        @endunless
         <a class="btn btn-outline" href="{{ $isEdit ? route('books.show', $book) : route('books.index') }}">Abbrechen</a>
     </div>
 </form>
