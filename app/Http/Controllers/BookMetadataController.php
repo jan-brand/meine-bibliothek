@@ -37,6 +37,7 @@ class BookMetadataController extends Controller
         $request->session()->put('catalog.metadata_lookup', [
             'isbn13' => $isbn,
             'suggestions' => $result['suggestions'],
+            'keyword_authorities' => $result['keyword_authorities'] ?? [],
             'fetched_at' => now()->toDateTimeString(),
         ]);
 
