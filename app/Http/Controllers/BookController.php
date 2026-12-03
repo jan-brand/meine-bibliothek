@@ -141,6 +141,11 @@ class BookController extends Controller
             'locations' => Location::orderBy('name')->get(),
             'shelves' => Shelf::orderBy('name')->get(),
             'myStatus' => $book->readingStatuses->firstWhere('user_id', auth()->id()),
+            'history' => DB::table('audit_logs')->leftJoin('users', 'users.id', '=', 'audit_logs.user_id')
+                ->where(function ($query) use ($book) {
+                    $query->where(fn ($q) => $q->where('entity_type', 'books')->where('entity_id', $book->id))
+                        ->orWhere(fn ($q) => $q->where('entity_type', 'copies')->whereIn('entity_id', $book->copies()->withTrashed()->select('copies.id')));
+                })->select('audit_logs.*', 'users.name as actor')->orderByDesc('audit_logs.id')->limit(50)->get(),
         ]);
     }
 
