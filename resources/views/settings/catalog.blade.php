@@ -3,6 +3,7 @@
 @section('content')
 <div class="page-heading"><div><p class="eyebrow">Verwaltung</p><h1>Bibliotheksverwaltung</h1><p class="subtitle">Besitzer, Standorte, Regale und Schlagwörter pflegen.</p></div></div>
 <div class="stack">
+<section class="panel"><h2>Datenexport</h2><p class="help">CSV mit aktiven Buchausgaben und Exemplaren. Persönliche Anmerkungen und Zugangsdaten sind nicht enthalten.</p><a class="btn btn-outline" href="{{ route('catalog.export') }}">Katalog als CSV herunterladen</a></section>
 @foreach (['owners' => ['Besitzer', $owners], 'locations' => ['Standorte', $locations], 'shelves' => ['Regale', $shelves]] as $type => [$label, $items])
 <section class="panel">
 <h2>{{ $label }}</h2>
