@@ -20,11 +20,12 @@ class BookMetadataController extends Controller
 
         $existing = Book::withTrashed()->where('isbn13', $isbn)->first();
         if ($existing) {
+            $request->session()->forget('catalog.metadata_lookup');
             return response()->json([
                 'isbn13' => $isbn,
                 'existing' => [
                     'title' => $existing->title,
-                    'url' => $existing->trashed() ? null : route('books.show', $existing),
+                    'url' => $existing->trashed() ? null : route('books.show', ['book' => $existing, 'capture' => 1]),
                     'trashed' => $existing->trashed(),
                 ],
                 'fields' => [],
