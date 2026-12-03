@@ -56,4 +56,30 @@ class CaptureAndPrivacyTest extends TestCase
         $this->actingAs($second)->get(route('books.show', $book))
             ->assertOk()->assertDontSee('Wieder privat');
     }
+    public function test_existing_edition_can_continue_capture_without_changing_metadata(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $owner = Owner::create(['name' => 'A']);
+        $location = Location::create(['name' => 'Büro']);
+        $shelf = $location->shelves()->create(['name' => 'A']);
+        $class = Classification::create(['code' => '000', 'name' => 'Test', 'level' => 1]);
+        $book = Book::create([
+            'title' => 'Vorhandener Band',
+            'classification_id' => $class->id,
+            'isbn13' => '9783161484100',
+        ]);
+        $book->copies()->create(['owner_id' => $owner->id, 'location_id' => $location->id]);
+
+        $this->post(route('copies.store', $book), [
+            'owner_id' => $owner->id, 'location_id' => $location->id,
+            'shelf_id' => $shelf->id, 'continue_scanning' => 1,
+            'title' => 'Darf nicht übernommen werden',
+        ])->assertRedirect(route('books.create'))
+            ->assertSessionHas('catalog.capture_defaults', [
+                'owner_id' => $owner->id, 'location_id' => $location->id, 'shelf_id' => $shelf->id,
+            ]);
+        $this->assertDatabaseCount('books', 1);
+        $this->assertDatabaseCount('copies', 2);
+        $this->assertSame('Vorhandener Band', $book->fresh()->title);
+    }
 }
