@@ -3,7 +3,7 @@ export function validIsbnBarcode(value) {
     return [...value].reduce((sum, digit, index) => sum + Number(digit) * (index % 2 ? 3 : 1), 0) % 10 === 0;
 }
 
-document.querySelectorAll('[data-scanner]').forEach(panel => {
+globalThis.document?.querySelectorAll('[data-scanner]').forEach(panel => {
     const start = panel.querySelector('[data-scanner-start]');
     const stop = panel.querySelector('[data-scanner-stop]');
     const video = panel.querySelector('video');
@@ -49,7 +49,7 @@ document.querySelectorAll('[data-scanner]').forEach(panel => {
         stop.hidden = false;
         feedback.textContent = 'Kamera wird geöffnet …';
         try {
-            const formats = globalThis.BarcodeDetector ? await BarcodeDetector.getSupportedFormats().catch(() => []) : [];
+            const formats = typeof globalThis.BarcodeDetector?.getSupportedFormats === 'function' ? await BarcodeDetector.getSupportedFormats().catch(() => []) : [];
             if (token !== generation) return;
             video.hidden = false;
             if (formats.includes('ean_13')) {
