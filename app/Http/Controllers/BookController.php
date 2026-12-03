@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\{Book, Classification, Copy, Keyword, Location, Owner, Person, Shelf};
 use App\Support\Isbn;
+use App\Services\MetadataProvenance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -96,6 +97,7 @@ class BookController extends Controller
         $book = DB::transaction(function () use ($request, $data) {
             $book = Book::create($data + ['created_by' => $request->user()->id, 'updated_by' => $request->user()->id]);
             $this->syncMetadata($book, $request);
+            app(MetadataProvenance::class)->capture($book, $request);
             Copy::create([
                 'book_id' => $book->id,
                 'owner_id' => $request->integer('owner_id'),
@@ -105,6 +107,8 @@ class BookController extends Controller
 
             return $book;
         });
+
+        $request->session()->forget('catalog.metadata_lookup');
 
         if ($request->boolean('continue_scanning')) {
             $request->session()->put('catalog.capture_defaults', [
@@ -141,6 +145,7 @@ class BookController extends Controller
             'locations' => Location::orderBy('name')->get(),
             'shelves' => Shelf::orderBy('name')->get(),
             'myStatus' => $book->readingStatuses->firstWhere('user_id', auth()->id()),
+            'sources' => DB::table('book_field_sources')->where('book_id', $book->id)->orderBy('field_name')->get(),
             'history' => DB::table('audit_logs')->leftJoin('users', 'users.id', '=', 'audit_logs.user_id')
                 ->where(function ($query) use ($book) {
                     $query->where(fn ($q) => $q->where('entity_type', 'books')->where('entity_id', $book->id))
@@ -163,6 +168,7 @@ class BookController extends Controller
         DB::transaction(function () use ($request, $data, $book) {
             $book->update($data + ['updated_by' => $request->user()->id]);
             $this->syncMetadata($book, $request);
+            app(MetadataProvenance::class)->invalidateChanged($book, $request);
         });
 
         return redirect()->route('books.show', $book)->with('success', 'Buchdaten aktualisiert.');
