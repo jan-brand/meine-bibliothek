@@ -3,6 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#243e35">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="icon" href="{{ asset('library-icon.svg') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Katalog') · {{ config('app.name', 'Meine Bibliothek') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -15,6 +18,9 @@
         @auth
             <button type="button" class="mobile-menu" data-menu-toggle aria-expanded="false" aria-controls="main-nav"><x-icon name="list" /> Menü</button>
             <nav id="main-nav" class="nav-links" aria-label="Hauptnavigation">
+                <a href="{{ route('dashboard') }}">Übersicht</a>
+                <a href="{{ route('authorities.index') }}">Normdaten</a>
+                <a href="{{ route('collections.index') }}">Sammlungen</a>
                 <a href="{{ route('books.index') }}"><x-icon name="books" /> Katalog</a>
                 <a href="{{ route('books.create') }}"><x-icon name="plus" /> Buch hinzufügen</a>
                 <a href="{{ route('settings.catalog') }}"><x-icon name="settings" /> Verwaltung</a>
@@ -38,6 +44,7 @@
         </div>
     @endif
     @yield('content')
+    <div class="pwa-install"><button type="button" class="btn btn-outline" data-install-app hidden>App installieren</button><details><summary>Als App nutzen</summary><p>Im Browsermenü „App installieren“ oder „Zum Home-Bildschirm“ wählen. HTTPS und eine Verbindung zum Server sind erforderlich.</p></details></div>
 </main>
 </body>
 </html>
