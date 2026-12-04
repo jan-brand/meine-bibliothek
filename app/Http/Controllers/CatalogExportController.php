@@ -11,7 +11,7 @@ class CatalogExportController extends Controller
         return response()->streamDownload(function () {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Buch-ID', 'Titel', 'Untertitel', 'Autoren', 'ISBN-13', 'Verlag', 'Jahr', 'Auflage', 'Seiten', 'Sprache', 'Klassifikation', 'Schlagwörter', 'Exemplar-ID', 'Besitzer', 'Standort', 'Regal'], ';', '"', '');
+            fputcsv($out, ['Buch-ID', 'Titel', 'Untertitel', 'Autoren', 'ISBN-13', 'Verlag', 'Jahr', 'Auflage', 'Seiten', 'Sprache', 'Klassifikation', 'Schlagwörter', 'Exemplar-ID', 'Medien-ID', 'Besitzer', 'Standort', 'Regal'], ';', '"', '');
 
             Book::with(['people', 'classification', 'keywords', 'copies.owner', 'copies.location', 'copies.shelf'])
                 ->chunkById(100, function ($books) use ($out) {
@@ -25,7 +25,7 @@ class CatalogExportController extends Controller
                         ];
                         foreach ($book->copies->isEmpty() ? [null] : $book->copies as $copy) {
                             $row = array_merge($common, [
-                                $copy?->id, $copy?->owner?->name, $copy?->location?->name, $copy?->shelf?->name,
+                                $copy?->id, $copy?->media_id, $copy?->owner?->name, $copy?->location?->name, $copy?->shelf?->name,
                             ]);
                             fputcsv($out, array_map([$this, 'safeCell'], $row), ';', '"', '');
                         }
