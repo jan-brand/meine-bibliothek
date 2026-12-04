@@ -31,7 +31,7 @@ jobs:
           docker compose up -d app
       - name: Check HTTP and public document root
         run: |
-          curl --retry 20 --retry-delay 2 --retry-connrefused --fail http://127.0.0.1:8080/up
+          curl --retry 20 --retry-delay 2 --retry-connrefused --retry-all-errors --max-time 10 --fail http://127.0.0.1:8080/up
           curl --fail http://127.0.0.1:8080/login | grep -q 'Anmelden'
           for path in /.env /composer.json /storage/app/private/data/library.sqlite; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$path")
@@ -44,7 +44,7 @@ jobs:
           docker compose stop app
           docker compose rm -f app
           docker compose up -d app
-          curl --retry 20 --retry-delay 2 --retry-connrefused --fail http://127.0.0.1:8080/up
+          curl --retry 20 --retry-delay 2 --retry-connrefused --retry-all-errors --max-time 10 --fail http://127.0.0.1:8080/up
           docker compose exec -T --user www-data app php artisan migrate:status
       - name: Collect logs on failure
         if: failure()
