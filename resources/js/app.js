@@ -109,3 +109,11 @@ if (menu && nav) {
         }
     });
 }
+
+import './classification.js';
+if (window.isSecureContext && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+let installEvent;
+const installButton=document.querySelector('[data-install-app]');
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installEvent=event;if(installButton)installButton.hidden=false;});
+installButton?.addEventListener('click',async()=>{if(!installEvent)return;await installEvent.prompt();installEvent=null;installButton.hidden=true;});
+window.addEventListener('appinstalled',()=>{if(installButton)installButton.hidden=true;});
