@@ -3,7 +3,7 @@
 use App\Http\Controllers\{AuthController, BookController, BookMetadataController, CatalogSettingsController, CatalogExportController, CopyController, ReadingController, ShelfController, TrashController};
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/books');
+Route::redirect('/', '/dashboard');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'show'])->name('login');
@@ -11,6 +11,17 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', \App\Http\Controllers\LibraryDashboardController::class)->name('dashboard');
+    Route::get('/collections', [\App\Http\Controllers\LibraryCollectionController::class,'index'])->name('collections.index');
+    Route::post('/collections', [\App\Http\Controllers\LibraryCollectionController::class,'store'])->name('collections.store');
+    Route::get('/collections/{collection}', [\App\Http\Controllers\LibraryCollectionController::class,'show'])->name('collections.show');
+    Route::post('/collections/{collection}/books', [\App\Http\Controllers\LibraryCollectionController::class,'attach'])->name('collections.attach');
+    Route::delete('/collections/{collection}/books/{book}', [\App\Http\Controllers\LibraryCollectionController::class,'detach'])->name('collections.detach');
+    Route::get('/authorities', [\App\Http\Controllers\AuthorityController::class,'index'])->name('authorities.index');
+    Route::get('/authorities/people/{person}', [\App\Http\Controllers\AuthorityController::class,'show'])->name('authorities.show');
+    Route::put('/authorities/people/{person}', [\App\Http\Controllers\AuthorityController::class,'save'])->name('authorities.save');
+    Route::post('/authorities/people/{person}/merge', [\App\Http\Controllers\AuthorityController::class,'merge'])->name('authorities.merge');
+    Route::put('/authorities/keywords/{keyword}', [\App\Http\Controllers\AuthorityController::class,'keyword'])->name('authorities.keyword');
     Route::get('/export/catalog.csv', [CatalogExportController::class, 'download'])->name('catalog.export');
     Route::get('/settings/catalog', [CatalogSettingsController::class, 'index'])->name('settings.catalog');
     Route::post('/settings/catalog/{type}', [CatalogSettingsController::class, 'save'])->name('settings.store');
