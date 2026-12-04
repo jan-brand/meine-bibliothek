@@ -23,7 +23,7 @@ jobs:
       - name: Prepare disposable environment
         run: |
           cp .env.example .env
-          sed -i 's/^APP_KEY=.*/APP_KEY=base64:'"$(openssl rand -base64 32 | sed 's/\//\\\//g')"'/' .env
+          printf '\nAPP_KEY=base64:%s\n' "$(openssl rand -base64 32)" >> .env
       - name: Build and migrate
         run: |
           docker compose build app
@@ -41,7 +41,9 @@ jobs:
         run: |
           docker compose exec -T --user www-data app php artisan library:backup
           docker compose exec -T --user www-data app sh -c 'ls storage/app/private/backups/library-*.sqlite'
-          docker compose restart app
+          docker compose stop app
+          docker compose rm -f app
+          docker compose up -d app
           curl --retry 20 --retry-delay 2 --retry-connrefused --fail http://127.0.0.1:8080/up
           docker compose exec -T --user www-data app php artisan migrate:status
       - name: Collect logs on failure
