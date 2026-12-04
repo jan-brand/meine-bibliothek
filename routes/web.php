@@ -17,6 +17,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/collections/{collection}', [\App\Http\Controllers\LibraryCollectionController::class,'show'])->name('collections.show');
     Route::post('/collections/{collection}/books', [\App\Http\Controllers\LibraryCollectionController::class,'attach'])->name('collections.attach');
     Route::delete('/collections/{collection}/books/{book}', [\App\Http\Controllers\LibraryCollectionController::class,'detach'])->name('collections.detach');
+    Route::get('/authorities/search', [\App\Http\Controllers\AuthorityController::class,'search'])->middleware('throttle:15,1')->name('authorities.search');
+    Route::put('/collections/{collection}', [\App\Http\Controllers\LibraryCollectionController::class,'update'])->name('collections.update');
+    Route::delete('/collections/{collection}', [\App\Http\Controllers\LibraryCollectionController::class,'destroy'])->name('collections.destroy');
     Route::get('/authorities', [\App\Http\Controllers\AuthorityController::class,'index'])->name('authorities.index');
     Route::get('/authorities/people/{person}', [\App\Http\Controllers\AuthorityController::class,'show'])->name('authorities.show');
     Route::put('/authorities/people/{person}', [\App\Http\Controllers\AuthorityController::class,'save'])->name('authorities.save');
