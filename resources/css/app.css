@@ -211,3 +211,5 @@ img, video { max-width:100%; }
 @media (prefers-reduced-motion:reduce) {
     *, *::before, *::after { scroll-behavior:auto !important; }
 }
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:16px}.stats-grid .panel{margin:0}.stat-number{font-family:'EB Garamond',serif;font-size:2.6rem}.stat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:12px 0}.stat-row progress{grid-column:1/-1;width:100%;accent-color:var(--green)}.pwa-install{margin-top:24px;color:var(--muted);font-size:.85rem}.pwa-install summary{cursor:pointer}.nav-links{gap:12px}.site-header__inner{flex-wrap:wrap}
