@@ -29,7 +29,7 @@ class ImportDnbCategories extends Command
         $categories = [];
         foreach ($xml->xpath('//*[@rdf:about]') ?: [] as $node) {
             $uri = (string) $node->attributes('http://www.w3.org/1999/02/22-rdf-syntax-ns#')->about;
-            if (! preg_match('~(?:^|#)SG_?(\d{3}(?:_\d+)?|[BKS])$~D', $uri, $match)) {
+            if (! preg_match('~(?:^|#)SG_?(\d{3}(?:[_.]\d+)?|[BKS])$~D', $uri, $match)) {
                 continue;
             }
             $code = str_replace('_', '.', $match[1]);
@@ -54,8 +54,18 @@ class ImportDnbCategories extends Command
                     continue;
                 }
                 $root = $rootCode ? Classification::where('code', $rootCode)->firstOrFail() : null;
-                Classification::firstOrCreate(['code' => $code], [
-                    'name' => $name, 'parent_id' => $root?->id, 'level' => $root ? 2 : 1,
+                $division = $root && substr($code, 0, 2).'0' !== $rootCode
+                    ? substr($code, 0, 2).'0' : null;
+                $parent = $root;
+                if ($division && $division !== $code) {
+                    $parent = Classification::firstOrCreate(['code' => $division], [
+                        'name' => $categories[$division] ?? 'DDC '.$division,
+                        'parent_id' => $root->id, 'level' => 2,
+                    ]);
+                }
+                Classification::updateOrCreate(['code' => $code], [
+                    'name' => $name, 'parent_id' => $parent?->id,
+                    'level' => $parent ? min(3, $parent->level + 1) : 1,
                 ]);
             }
         });
