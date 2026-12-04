@@ -9,7 +9,7 @@
         <h1>Bibliothekskatalog</h1>
         <p class="subtitle">Bücher finden, entdecken und verwalten.</p>
     </div>
-    <a class="btn btn-primary" href="{{ route('books.create') }}">+ Buch hinzufügen</a>
+    <a class="btn btn-primary" href="{{ route('books.create') }}"><x-icon name="plus" /> Buch hinzufügen</a>
 </div>
 <section class="panel">
     <form method="GET" action="{{ route('books.index') }}">
@@ -27,7 +27,7 @@
                     @endforeach
                 </select>
             </div>
-            <button type="submit" class="btn btn-primary">Suchen</button>
+            <button type="submit" class="btn btn-primary"><x-icon name="search" /> Suchen</button>
         </div>
         <div class="filter-grid">
             <div class="field">
@@ -73,8 +73,8 @@
     <div class="button-row" style="justify-content:space-between;margin-bottom:16px">
         <p class="subtitle">{{ $books->total() }} Buchausgabe(n) gefunden</p>
         <div class="button-row">
-            <a class="btn {{ request('view') !== 'covers' ? 'btn-primary' : 'btn-outline' }} btn-sm" href="{{ route('books.index', array_merge(request()->except('page'), ['view'=>'table'])) }}">Tabelle</a>
-            <a class="btn {{ request('view') === 'covers' ? 'btn-primary' : 'btn-outline' }} btn-sm" href="{{ route('books.index', array_merge(request()->except('page'), ['view'=>'covers'])) }}">Coveransicht</a>
+            <a class="btn {{ request('view') !== 'covers' ? 'btn-primary' : 'btn-outline' }} btn-sm" href="{{ route('books.index', array_merge(request()->except('page'), ['view'=>'table'])) }}"><x-icon name="list" /> Tabelle</a>
+            <a class="btn {{ request('view') === 'covers' ? 'btn-primary' : 'btn-outline' }} btn-sm" href="{{ route('books.index', array_merge(request()->except('page'), ['view'=>'covers'])) }}"><x-icon name="layout-grid" /> Coveransicht</a>
         </div>
     </div>
     @if (request('view') === 'covers')
