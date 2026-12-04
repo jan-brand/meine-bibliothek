@@ -11,6 +11,10 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/classifications', [\App\Http\Controllers\ClassificationController::class,'index'])->name('classifications.index');
+    Route::post('/classifications', [\App\Http\Controllers\ClassificationController::class,'store'])->name('classifications.store');
+    Route::put('/classifications/{classification}', [\App\Http\Controllers\ClassificationController::class,'update'])->name('classifications.update');
+    Route::delete('/classifications/{classification}', [\App\Http\Controllers\ClassificationController::class,'destroy'])->name('classifications.destroy');
     Route::get('/dashboard', \App\Http\Controllers\LibraryDashboardController::class)->name('dashboard');
     Route::get('/collections', [\App\Http\Controllers\LibraryCollectionController::class,'index'])->name('collections.index');
     Route::post('/collections', [\App\Http\Controllers\LibraryCollectionController::class,'store'])->name('collections.store');
