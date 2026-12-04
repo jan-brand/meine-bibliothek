@@ -129,6 +129,7 @@ class BookMetadataLookup
                     $classification = Classification::where('code', $code)->first();
                     if (! $classification && ctype_digit($code[0])) {
                         $classification = Classification::where('code', substr($code, 0, 3))->first()
+                            ?: Classification::where('code', substr($code, 0, 2).'0')->first()
                             ?: Classification::where('code', $code[0].'00')->first();
                     }
                     if ($classification) break;
