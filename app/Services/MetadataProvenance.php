@@ -16,7 +16,7 @@ class MetadataProvenance
         }
 
         foreach ($lookup['suggestions'] ?? [] as $field => $options) {
-            if (! in_array($field, ['title', 'subtitle', 'publisher', 'publication_year', 'edition', 'page_count', 'language', 'cover_url', 'description', 'classification_id', 'authors', 'keywords_text'], true)) {
+            if (! in_array($field, ['title', 'subtitle', 'publisher', 'publication_year', 'edition', 'page_count', 'language', 'cover_url', 'description', 'classification_id', 'ddc_notations', 'dnb_subject_groups', 'authors', 'keywords_text'], true)) {
                 continue;
             }
 
