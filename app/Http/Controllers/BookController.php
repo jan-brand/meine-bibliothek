@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\{Book, Classification, Copy, Keyword, Location, Owner, Person, Shelf};
 use App\Support\Isbn;
+use App\Support\MediaId;
 use App\Services\MetadataProvenance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,12 +23,22 @@ class BookController extends Controller
                 $builder->where('title', 'like', '%'.$search.'%')
                     ->orWhere('subtitle', 'like', '%'.$search.'%')
                     ->orWhere('isbn13', 'like', '%'.$search.'%')
+                    ->orWhereHas('copies', fn ($q) => $q->where('media_id', MediaId::normalize($search) ?? ''))
                     ->orWhereHas('people', fn ($q) => $q->where('name', 'like', '%'.$search.'%'))
                     ->orWhereHas('keywords', fn ($q) => $q->where('name', 'like', '%'.$search.'%'));
             });
         }
 
+        if ($media = trim((string)$request->query('media_id',''))) {
+            $normalized = MediaId::normalize($media);
+            if (!$normalized) {
+                throw ValidationException::withMessages(['media_id'=>'Ungültige Medien-ID. Bitte Prüfzeichen und Schreibweise kontrollieren.']);
+            }
+        } else {
+            $normalized = null;
+        }
         $copyFilters = array_filter([
+            'media_id' => $normalized,
             'owner_id' => $request->query('owner'),
             'location_id' => $request->query('location'),
             'shelf_id' => $request->query('shelf'),
