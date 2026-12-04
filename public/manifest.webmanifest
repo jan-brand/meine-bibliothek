@@ -1,0 +1,19 @@
+{
+  "name": "Meine Bibliothek",
+  "short_name": "Bibliothek",
+  "id": "/",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f0e6",
+  "theme_color": "#243e35",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "/library-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
