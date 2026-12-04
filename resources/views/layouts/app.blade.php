@@ -21,6 +21,7 @@
                 <a href="{{ route('dashboard') }}">Übersicht</a>
                 <a href="{{ route('authorities.index') }}">Normdaten</a>
                 <a href="{{ route('collections.index') }}">Sammlungen</a>
+                <a href="{{ route('loans.index') }}">Ausleihen</a><a href="{{ route('inventory.index') }}">Inventur</a><a href="{{ route('wishes.index') }}">Wunschliste</a>
                 <a href="{{ route('books.index') }}"><x-icon name="books" /> Katalog</a>
                 <a href="{{ route('books.create') }}"><x-icon name="plus" /> Buch hinzufügen</a>
                 <a href="{{ route('settings.catalog') }}"><x-icon name="settings" /> Verwaltung</a>
