@@ -174,18 +174,18 @@ img, video { max-width:100%; }
     .cover-grid { grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr)); gap:16px; }
     .cover-card .cover-large { max-width:100%; }
     .table-scroll { overflow:visible; }
-    .book-table, .book-table tbody { display:block; }
-    .book-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-    .book-table tbody tr:not(.empty-row) { display:grid; grid-template-columns:56px minmax(0,1fr); gap:4px 12px; padding:14px 0; border-bottom:1px solid var(--line); }
-    .book-table tbody tr:last-child { border-bottom:0; }
-    .book-table td { display:block; border:0; padding:0; min-width:0; overflow-wrap:anywhere; }
-    .book-table td:first-child { grid-column:1; grid-row:1 / span 4; }
-    .book-table td:not(:first-child) { grid-column:2; }
-    .book-table td[data-label] { font-size:.85rem; }
-    .book-table td[data-label]::before { content:attr(data-label) ": "; color:var(--muted); font-weight:600; }
+    .catalog-table, .catalog-table tbody { display:block; }
+    .catalog-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .catalog-table tbody tr:not(.empty-row) { display:grid; grid-template-columns:56px minmax(0,1fr); gap:4px 12px; padding:14px 0; border-bottom:1px solid var(--line); }
+    .catalog-table tbody tr:last-child { border-bottom:0; }
+    .catalog-table td { display:block; border:0; padding:0; min-width:0; overflow-wrap:anywhere; }
+    .catalog-table td:first-child { grid-column:1; grid-row:1 / span 4; }
+    .catalog-table td:not(:first-child) { grid-column:2; }
+    .catalog-table td[data-label] { font-size:.85rem; }
+    .catalog-table td[data-label]::before { content:attr(data-label) ": "; color:var(--muted); font-weight:600; }
     .book-table .cover-thumb { width:56px; height:84px; }
     .book-table .book-title { display:block; padding:4px 0; }
-    .book-table .empty-row, .book-table .empty-row td { display:block; }
+    .catalog-table .empty-row, .catalog-table .empty-row td { display:block; }
     .pagination { flex-wrap:wrap; justify-content:center; text-align:center; }
     .pagination a { display:inline-flex; align-items:center; min-height:44px; }
     .auth-shell { min-height:auto; padding:12px 0; }
@@ -213,3 +213,6 @@ img, video { max-width:100%; }
 }
 
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:16px}.stats-grid .panel{margin:0}.stat-number{font-family:'EB Garamond',serif;font-size:2.6rem}.stat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:12px 0}.stat-row progress{grid-column:1/-1;width:100%;accent-color:var(--green)}.pwa-install{margin-top:24px;color:var(--muted);font-size:.85rem}.pwa-install summary{cursor:pointer}.nav-links{gap:12px}.site-header__inner{flex-wrap:wrap}
+
+.media-id-label strong { font-family:ui-monospace,monospace; letter-spacing:.12em; color:var(--green); font-size:1.15rem; user-select:all; }
+@media(max-width:760px){.copy-table,.copy-table tbody,.copy-table tr,.copy-table td{display:block;width:100%;min-width:0}.copy-table thead{display:none}.copy-table td{padding:10px 0}.copy-table .inline-form>.field{min-width:0;flex:1 1 100%}}
