@@ -72,12 +72,13 @@
         <section class="panel">
             <h2>Physische Exemplare ({{ $book->copies->count() }})</h2>
             <div class="table-scroll">
-                <table class="book-table">
+                <table class="book-table copy-table">
                     <thead><tr><th>Besitzer</th><th>Standort</th><th>Regal</th><th>Aktionen</th></tr></thead>
                     <tbody>
                     @forelse ($book->copies as $copy)
                         <tr>
                             <td colspan="4">
+                                <p class="media-id-label">Medien-ID: <strong>{{ \App\Support\MediaId::format($copy->media_id) }}</strong></p>
                                 <form action="{{ route('copies.update', $copy) }}" method="POST" class="inline-form">
                                     @csrf @method('PUT')
                                     <div class="field">
