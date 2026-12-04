@@ -4,9 +4,13 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   laravel:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout SHA-256 repository
         env:
