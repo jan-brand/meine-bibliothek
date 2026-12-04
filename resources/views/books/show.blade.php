@@ -10,10 +10,10 @@
         @if ($book->subtitle)<p class="subtitle">{{ $book->subtitle }}</p>@endif
     </div>
     <div class="button-row">
-        <a class="btn btn-outline" href="{{ route('books.edit', $book) }}">Metadaten bearbeiten</a>
+        <a class="btn btn-outline" href="{{ route('books.edit', $book) }}"><x-icon name="edit" /> Metadaten bearbeiten</a>
         <form action="{{ route('books.destroy', $book) }}" method="POST" onsubmit="return confirm('Buch in den Papierkorb verschieben?')">
             @csrf @method('DELETE')
-            <button type="submit" class="btn btn-danger">Buch entfernen</button>
+            <button type="submit" class="btn btn-danger"><x-icon name="trash" /> Buch entfernen</button>
         </form>
     </div>
 </div>
@@ -142,7 +142,7 @@
                         @foreach ($shelves as $shelf)<option value="{{ $shelf->id }}" data-location-id="{{ $shelf->location_id }}" @selected(request()->boolean('capture') && session('catalog.capture_defaults.shelf_id') == $shelf->id)>{{ $shelf->name }}</option>@endforeach
                     </select>
                 </div>
-                <button class="btn btn-primary" type="submit">Exemplar hinzufügen</button>
+                <button class="btn btn-primary" type="submit"><x-icon name="plus" /> Exemplar hinzufügen</button>
                 <button class="btn btn-outline" type="submit" name="continue_scanning" value="1">Exemplar speichern und weiter erfassen</button>
             </form>
         </section>
