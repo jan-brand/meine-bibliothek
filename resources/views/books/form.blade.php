@@ -19,7 +19,7 @@
         @if (! $isEdit)
             <div class="scanner-panel" data-scanner>
                 <div class="button-row">
-                    <button class="btn btn-outline" type="button" data-scanner-start>ISBN mit Kamera scannen</button>
+                    <button class="btn btn-outline" type="button" data-scanner-start><x-icon name="barcode" /> ISBN mit Kamera scannen</button>
                     <button class="btn btn-primary" type="button" data-metadata-lookup data-endpoint="{{ route('books.metadata.lookup') }}">Metadaten abrufen</button>
                     <span class="help" data-scanner-feedback>Oder die ISBN direkt eingeben.</span>
                 </div>
@@ -136,7 +136,7 @@
     </section>
     @endif
     <div class="button-row">
-        <button class="btn btn-primary" type="submit">{{ $isEdit ? 'Änderungen speichern' : 'Buch und Exemplar speichern' }}</button>
+        <button class="btn btn-primary" type="submit"><x-icon name="device-floppy" /> {{ $isEdit ? 'Änderungen speichern' : 'Buch und Exemplar speichern' }}</button>
         @unless ($isEdit)
             <button class="btn btn-outline" type="submit" name="continue_scanning" value="1">Speichern und nächstes Buch erfassen</button>
         @endunless
