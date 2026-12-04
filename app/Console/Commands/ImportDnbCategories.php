@@ -54,10 +54,9 @@ class ImportDnbCategories extends Command
                     continue;
                 }
                 $root = $rootCode ? Classification::where('code', $rootCode)->firstOrFail() : null;
-                $division = $root && substr($code, 0, 2).'0' !== $rootCode
-                    ? substr($code, 0, 2).'0' : null;
+                $division = $root ? substr($code, 0, 2).'0' : null;
                 $parent = $root;
-                if ($division && $division !== $code) {
+                if ($division && $division !== $rootCode && $division !== $code) {
                     $parent = Classification::firstOrCreate(['code' => $division], [
                         'name' => $categories[$division] ?? 'DDC '.$division,
                         'parent_id' => $root->id, 'level' => 2,
@@ -65,7 +64,7 @@ class ImportDnbCategories extends Command
                 }
                 Classification::updateOrCreate(['code' => $code], [
                     'name' => $name, 'parent_id' => $parent?->id,
-                    'level' => $parent ? min(3, $parent->level + 1) : 1,
+                    'level' => $root ? (preg_match('/^\d{2}0$/D', $code) ? 2 : 3) : 1,
                 ]);
             }
         });
