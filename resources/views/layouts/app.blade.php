@@ -13,13 +13,13 @@
         <a class="brand" href="{{ route('books.index') }}"><span class="brand-symbol">❦</span> Meine Bibliothek</a>
         @auth
             <nav class="nav-links" aria-label="Hauptnavigation">
-                <a href="{{ route('books.index') }}">Katalog</a>
-                <a href="{{ route('books.create') }}">Buch hinzufügen</a>
-                <a href="{{ route('settings.catalog') }}">Verwaltung</a>
-                <a href="{{ route('trash.index') }}">Papierkorb</a>
+                <a href="{{ route('books.index') }}"><x-icon name="books" /> Katalog</a>
+                <a href="{{ route('books.create') }}"><x-icon name="plus" /> Buch hinzufügen</a>
+                <a href="{{ route('settings.catalog') }}"><x-icon name="settings" /> Verwaltung</a>
+                <a href="{{ route('trash.index') }}"><x-icon name="trash" /> Papierkorb</a>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button class="nav-button" type="submit">Abmelden</button>
+                    <button class="nav-button" type="submit"><x-icon name="logout" /> Abmelden</button>
                 </form>
             </nav>
         @endauth
