@@ -10,7 +10,7 @@ class Book extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'isbn13', 'isbn10', 'title', 'subtitle', 'publisher', 'publication_year',
+        'media_type', 'isbn13', 'isbn10', 'title', 'subtitle', 'publisher', 'publication_year',
         'edition', 'page_count', 'language', 'cover_url', 'description',
         'classification_id', 'ddc_notations', 'dnb_subject_groups', 'created_by', 'updated_by',
     ];
