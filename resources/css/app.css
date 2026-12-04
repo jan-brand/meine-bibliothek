@@ -121,3 +121,7 @@ button:focus-visible, a:focus-visible { outline:3px solid var(--gold); outline-o
 .cover-card .cover-large { width:100%; max-width:180px; }
 .cover-card .book-title { line-height:1.15; }
 .site-header__inner,.nav-links { flex-wrap:wrap; }
+
+/* Tabler outline icons: inherit the Modern Heritage palette. */
+.ui-icon { width:1.15em; height:1.15em; stroke-width:1.75; flex:none; vertical-align:-0.18em; }
+.btn .ui-icon, .nav-links .ui-icon { margin-inline-end:.25em; }
