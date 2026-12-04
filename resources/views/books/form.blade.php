@@ -21,9 +21,9 @@
                 <div class="button-row">
                     <button class="btn btn-outline" type="button" data-scanner-start><x-icon name="barcode" /> ISBN mit Kamera scannen</button>
                     <button class="btn btn-primary" type="button" data-metadata-lookup data-endpoint="{{ route('books.metadata.lookup') }}">Metadaten abrufen</button>
-                    <span class="help" data-scanner-feedback>Oder die ISBN direkt eingeben.</span>
+                    <span class="help" role="status" data-scanner-feedback>Oder die ISBN direkt eingeben.</span>
                 </div>
-                <video hidden playsinline muted></video>
+                <video hidden playsinline muted aria-label="Kameravorschau zur ISBN-Erkennung"></video>
                 <div class="field"><label for="barcode-photo">Barcode fotografieren oder Bild auswählen</label><input id="barcode-photo" type="file" accept="image/*" capture="environment" data-scanner-photo><p class="help">Auch im lokalen HTTP-Netzwerk nutzbar, sofern der Browser die Fotoauswahl unterstützt.</p></div>
                 <button hidden type="button" class="btn btn-outline btn-sm" data-scanner-stop>Scan beenden</button>
                 <p class="help" role="status" data-metadata-feedback>Importvorschläge der DNB, Open Library und Google Books werden vor dem Speichern geprüft.</p>
@@ -140,7 +140,7 @@
         <p class="help">Besitzer und Standort sind unabhängig voneinander.</p>
     </section>
     @endif
-    <div class="button-row">
+    <div class="button-row form-actions">
         <button class="btn btn-primary" type="submit"><x-icon name="device-floppy" /> {{ $isEdit ? 'Änderungen speichern' : 'Buch und Exemplar speichern' }}</button>
         @unless ($isEdit)
             <button class="btn btn-outline" type="submit" name="continue_scanning" value="1">Speichern und nächstes Buch erfassen</button>
