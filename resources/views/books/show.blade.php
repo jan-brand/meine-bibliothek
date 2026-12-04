@@ -149,6 +149,8 @@
         <section class="panel">
             <details>
                 <summary>Metadatenquellen</summary>
+                @if ($book->ddc_notations)<p>Original-DDC: {{ $book->ddc_notations }}</p>@endif
+                @if ($book->dnb_subject_groups)<p>DNB-Sachgruppen: {{ $book->dnb_subject_groups }}</p>@endif
                 @foreach ($sources as $source)
                     <div class="reading-row">
                         <span>{{ $source->field_name }} · {{ ['dnb'=>'DNB','open_library'=>'Open Library','google_books'=>'Google Books'][$source->source] ?? $source->source }}<br><small>{{ $source->retrieved_value }}</small></span>
