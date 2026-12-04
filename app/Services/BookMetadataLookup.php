@@ -103,12 +103,35 @@ class BookMetadataLookup
                     default => $language,
                 };
 
-                $ddc = $first('082', 'a') ?: '';
-                preg_match('/^\d{3}/', $ddc, $ddcMatch);
+                $notations = [];
+                $groups = [];
+                foreach (['082', '083', '084'] as $tag) {
+                    foreach ($record->xpath('.//marc:datafield[@tag="'.$tag.'"]') ?: [] as $field) {
+                        $field->registerXPathNamespace('marc', 'http://www.loc.gov/MARC21/slim');
+                        $scheme = strtolower(trim((string) ($field->xpath('./marc:subfield[@code="2"]')[0] ?? '')));
+                        if ($tag === '084' && $scheme !== 'sdnb') {
+                            continue;
+                        }
+                        foreach ($field->xpath('./marc:subfield[@code="a"]') ?: [] as $value) {
+                            $code = trim((string) $value);
+                            if ($tag === '084' || str_ends_with($scheme, 'sdnb')) {
+                                if (preg_match('/^(?:\d{3}(?:\.\d+)?|[BKS])$/D', $code)) {
+                                    $groups[] = $code;
+                                }
+                            } elseif (preg_match('/^\d{3}(?:\.\d+)?$/D', $code)) {
+                                $notations[] = $code;
+                            }
+                        }
+                    }
+                }
                 $classification = null;
-                if ($ddcMatch) {
-                    $classification = Classification::where('code', $ddcMatch[0])->first()
-                        ?: Classification::where('code', $ddcMatch[0][0].'00')->first();
+                foreach (array_unique(array_merge($groups, $notations)) as $code) {
+                    $classification = Classification::where('code', $code)->first();
+                    if (! $classification && ctype_digit($code[0])) {
+                        $classification = Classification::where('code', substr($code, 0, 3))->first()
+                            ?: Classification::where('code', $code[0].'00')->first();
+                    }
+                    if ($classification) break;
                 }
 
                 $keywordAuthorities = [];
@@ -138,6 +161,8 @@ class BookMetadataLookup
                     'page_count' => isset($pageMatch[0]) ? (int) $pageMatch[0] : null,
                     'language' => $language,
                     'classification_id' => $classification?->id,
+                    'ddc_notations' => implode('; ', array_unique($notations)),
+                    'dnb_subject_groups' => implode('; ', array_unique($groups)),
                     'keywords_text' => $keywords ?: null,
                     'keyword_authorities' => $keywordAuthorities ?: null,
                 ], fn ($v) => $v !== null && $v !== '');
