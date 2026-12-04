@@ -8,11 +8,13 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
+<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
 <header class="site-header">
     <div class="site-header__inner">
         <a class="brand" href="{{ route('books.index') }}"><span class="brand-symbol">❦</span> Meine Bibliothek</a>
         @auth
-            <nav class="nav-links" aria-label="Hauptnavigation">
+            <button type="button" class="mobile-menu" data-menu-toggle aria-expanded="false" aria-controls="main-nav"><x-icon name="list" /> Menü</button>
+            <nav id="main-nav" class="nav-links" aria-label="Hauptnavigation">
                 <a href="{{ route('books.index') }}"><x-icon name="books" /> Katalog</a>
                 <a href="{{ route('books.create') }}"><x-icon name="plus" /> Buch hinzufügen</a>
                 <a href="{{ route('settings.catalog') }}"><x-icon name="settings" /> Verwaltung</a>
@@ -25,7 +27,7 @@
         @endauth
     </div>
 </header>
-<main class="container">
+<main class="container" id="main-content">
     @if (session('success'))
         <div class="flash" role="status">{{ session('success') }}</div>
     @endif
