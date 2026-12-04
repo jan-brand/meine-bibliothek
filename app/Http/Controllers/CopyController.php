@@ -39,6 +39,7 @@ class CopyController extends Controller
     public function destroy(Copy $copy)
     {
         abort_unless($copy->book()->exists(), 404);
+        if (\Illuminate\Support\Facades\DB::table('loans')->where('copy_id',$copy->id)->whereNull('returned_on')->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['copy'=>'Zuerst die Ausleihe zurücknehmen.']);
         $copy->delete();
 
         return back()->with('success', 'Exemplar in den Papierkorb verschoben.');
