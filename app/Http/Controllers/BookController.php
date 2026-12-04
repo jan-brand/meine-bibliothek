@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\{Book, Classification, Copy, Keyword, Location, Owner, Person, Shelf};
 use App\Support\Isbn;
+use App\Support\MediaTypes;
 use App\Support\MediaId;
 use App\Services\MetadataProvenance;
 use Illuminate\Http\Request;
@@ -69,6 +70,20 @@ class BookController extends Controller
             $query->where('language', $language);
         }
 
+        $advanced=$request->validate([
+            'media_type'=>['nullable',Rule::in(array_keys(MediaTypes::LABELS))],
+            'year_from'=>'nullable|integer|min:1450|max:2200',
+            'year_to'=>'nullable|integer|min:1450|max:2200',
+            'author'=>'nullable|string|max:255',
+            'publisher'=>'nullable|string|max:255',
+            'collection'=>'nullable|integer|exists:library_collections,id',
+        ]);
+        if(!empty($advanced['media_type']))$query->where('media_type',$advanced['media_type']);
+        if(!empty($advanced['year_from']))$query->where('publication_year','>=',$advanced['year_from']);
+        if(!empty($advanced['year_to']))$query->where('publication_year','<=',$advanced['year_to']);
+        if(!empty($advanced['author']))$query->whereHas('people',fn($q)=>$q->where('book_person.role','author')->where('name','like','%'.$advanced['author'].'%'));
+        if(!empty($advanced['publisher']))$query->where('publisher','like','%'.$advanced['publisher'].'%');
+        if(!empty($advanced['collection']))$query->whereIn('id',DB::table('book_library_collection')->where('library_collection_id',$advanced['collection'])->select('book_id'));
         $sort = $request->query('sort', 'title');
         match ($sort) {
             'year' => $query->orderByDesc('publication_year')->orderBy('title'),
@@ -84,6 +99,7 @@ class BookController extends Controller
 
         return view('books.index', [
             'books' => $query->paginate(20)->withQueryString(),
+            'collections'=>\App\Models\LibraryCollection::orderBy('name')->get(),
             'owners' => Owner::orderBy('name')->get(),
             'locations' => Location::orderBy('name')->get(),
             'shelves' => Shelf::with('location')->orderBy('name')->get(),
@@ -95,7 +111,7 @@ class BookController extends Controller
     public function create(Request $request)
     {
         return view('books.form', $this->formData() + [
-            'book' => new Book(['isbn13' => $request->query('isbn')]),
+            'book' => new Book(['isbn13' => $request->query('isbn'), 'title' => mb_substr((string)$request->query('title',''),0,255)]),
             'isEdit' => false,
         ]);
     }
@@ -187,6 +203,7 @@ class BookController extends Controller
 
     public function destroy(Book $book)
     {
+        if (DB::table('loans')->whereIn('copy_id',$book->copies()->select('id'))->whereNull('returned_on')->exists()) throw ValidationException::withMessages(['book'=>'Zuerst offene Ausleihen zurücknehmen.']);
         $book->delete();
 
         return redirect()->route('books.index')->with('success', 'Buch in den Papierkorb verschoben.');
@@ -206,6 +223,7 @@ class BookController extends Controller
     private function validated(Request $request, ?Book $book = null): array
     {
         $data = $request->validate([
+            'media_type'=>['sometimes','required',Rule::in(array_keys(MediaTypes::LABELS))],
             'isbn' => ['nullable', 'string', 'max:32'],
             'title' => ['required', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:255'],
