@@ -12,7 +12,7 @@ class Book extends Model
     protected $fillable = [
         'isbn13', 'isbn10', 'title', 'subtitle', 'publisher', 'publication_year',
         'edition', 'page_count', 'language', 'cover_url', 'description',
-        'classification_id', 'created_by', 'updated_by',
+        'classification_id', 'ddc_notations', 'dnb_subject_groups', 'created_by', 'updated_by',
     ];
 
     public function classification()
