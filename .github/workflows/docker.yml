@@ -1,0 +1,52 @@
+name: Docker integration
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout SHA-256 repository
+        env:
+          REPO: ${{ github.repository }}
+          REF_NAME: ${{ github.head_ref || github.ref_name }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/$REPO.git"
+          git fetch --depth=1 origin "refs/heads/$REF_NAME"
+          git checkout --detach FETCH_HEAD
+      - name: Prepare disposable environment
+        run: |
+          cp .env.example .env
+          sed -i 's/^APP_KEY=.*/APP_KEY=base64:'"$(openssl rand -base64 32 | sed 's/\//\\\//g')"'/' .env
+      - name: Build and migrate
+        run: |
+          docker compose build app
+          docker compose run --rm --no-deps --user www-data app sh -c 'mkdir -p storage/app/private/data && touch storage/app/private/data/library.sqlite && php artisan migrate --seed --force'
+          docker compose up -d app
+      - name: Check HTTP and public document root
+        run: |
+          curl --retry 20 --retry-delay 2 --retry-connrefused --fail http://127.0.0.1:8080/up
+          curl --fail http://127.0.0.1:8080/login | grep -q 'Anmelden'
+          for path in /.env /composer.json /storage/app/private/data/library.sqlite; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$path")
+            case "$code" in 403|404) ;; *) echo "Unexpected status $code for $path"; exit 1 ;; esac
+          done
+      - name: Check persistent data and backups
+        run: |
+          docker compose exec -T --user www-data app php artisan library:backup
+          docker compose exec -T --user www-data app sh -c 'ls storage/app/private/backups/library-*.sqlite'
+          docker compose restart app
+          curl --retry 20 --retry-delay 2 --retry-connrefused --fail http://127.0.0.1:8080/up
+          docker compose exec -T --user www-data app php artisan migrate:status
+      - name: Collect logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Remove disposable CI containers and volumes
+        if: always()
+        run: docker compose down -v --remove-orphans
