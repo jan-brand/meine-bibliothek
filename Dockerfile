@@ -18,7 +18,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 COPY . .
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
-    && mkdir -p storage/app/private/data storage/framework/{cache,sessions,views} bootstrap/cache \
+    && mkdir -p storage/app/private/data storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 COPY --from=assets /app/public/build public/build
 EXPOSE 80
