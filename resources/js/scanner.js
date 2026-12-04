@@ -36,13 +36,34 @@ globalThis.document?.querySelectorAll('[data-scanner]').forEach(panel => {
         return true;
     };
 
+    const photo = panel.querySelector('[data-scanner-photo]');
+    photo?.addEventListener('change', async () => {
+        const file = photo.files?.[0];
+        if (!file) return;
+        halt();
+        const token = generation;
+        const url = URL.createObjectURL(file);
+        feedback.textContent = 'Barcode im Foto wird gesucht …';
+        try {
+            const {BrowserMultiFormatReader} = await import('@zxing/browser');
+            const {BarcodeFormat, DecodeHintType} = await import('@zxing/library');
+            const reader = new BrowserMultiFormatReader(new Map([[DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.EAN_13]]]));
+            const result = await reader.decodeFromImageUrl(url);
+            if (!accept(result.getText(), token) && token === generation) feedback.textContent = 'Keine gültige ISBN erkannt.';
+        } catch (_) {
+            if (token === generation) feedback.textContent = 'Kein Barcode erkannt. Bitte ein scharfes Foto des Barcodes aufnehmen.';
+        } finally {
+            URL.revokeObjectURL(url);
+            photo.value = '';
+        }
+    });
     stop.addEventListener('click', halt);
     window.addEventListener('pagehide', halt);
     start.addEventListener('click', async () => {
         halt();
         const token = generation;
         if (!navigator.mediaDevices?.getUserMedia) {
-            feedback.textContent = 'Kamera benötigt HTTPS und Browserfreigabe. Bitte ISBN manuell eingeben.';
+            feedback.textContent = 'Kamera benötigt HTTPS und Browserfreigabe. Bitte Barcode fotografieren oder ISBN manuell eingeben.';
             return;
         }
         start.disabled = true;
