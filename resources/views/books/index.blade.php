@@ -29,9 +29,12 @@
             </div>
             <button type="submit" class="btn btn-primary"><x-icon name="search" /> Suchen</button>
         </div>
-        <details class="catalog-filters" @if(request()->filled('media_id') || request()->filled('owner') || request()->filled('location') || request()->filled('shelf') || request()->filled('classification') || request()->filled('keyword') || request()->filled('language')) open @endif>
+        <details class="catalog-filters" @if(request()->filled('media_type') || request()->filled('year_from') || request()->filled('year_to') || request()->filled('author') || request()->filled('publisher') || request()->filled('collection') || request()->filled('media_id') || request()->filled('owner') || request()->filled('location') || request()->filled('shelf') || request()->filled('classification') || request()->filled('keyword') || request()->filled('language')) open @endif>
         <summary>Weitere Filter</summary>
         <div class="filter-grid">
+            <div class="field"><label for="media_type">Medientyp</label><select name="media_type" id="media_type"><option value="">Alle</option>@foreach(\App\Support\MediaTypes::LABELS as $type=>$label)<option value="{{ $type }}" @selected(request('media_type')===$type)>{{ $label }}</option>@endforeach</select></div>
+            @foreach(['year_from'=>'Erscheinungsjahr von','year_to'=>'Erscheinungsjahr bis','author'=>'Autor','publisher'=>'Verlag'] as $key=>$label)<div class="field"><label for="{{ $key }}">{{ $label }}</label><input id="{{ $key }}" name="{{ $key }}" class="input" value="{{ request($key) }}" @if(str_starts_with($key,'year')) type="number" min="1450" max="2200" @endif></div>@endforeach
+            <div class="field"><label for="collection">Reihe / Sammlung</label><select id="collection" name="collection"><option value="">Alle</option>@foreach($collections as $collection)<option value="{{ $collection->id }}" @selected(request('collection')==$collection->id)>{{ $collection->name }}</option>@endforeach</select></div>
             <div class="field"><label for="media_id">Medien-ID (mit Prüfzeichen)</label><input id="media_id" name="media_id" class="input" value="{{ request('media_id') }}" maxlength="7" autocapitalize="characters" spellcheck="false"></div>
             <div class="field">
                 <label for="owner">Besitzer</label>
