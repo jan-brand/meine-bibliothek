@@ -11,6 +11,22 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/loans', [\App\Http\Controllers\LibraryOperationsController::class,'loans'])->name('loans.index');
+    Route::post('/loans', [\App\Http\Controllers\LibraryOperationsController::class,'lend'])->name('loans.store');
+    Route::post('/loans/{loan}/return', [\App\Http\Controllers\LibraryOperationsController::class,'returnLoan'])->whereNumber('loan')->name('loans.return');
+    Route::get('/inventory', [\App\Http\Controllers\LibraryOperationsController::class,'inventories'])->name('inventory.index');
+    Route::post('/inventory', [\App\Http\Controllers\LibraryOperationsController::class,'startInventory'])->name('inventory.store');
+    Route::get('/inventory/{session}', [\App\Http\Controllers\LibraryOperationsController::class,'inventory'])->whereNumber('session')->name('inventory.show');
+    Route::post('/inventory/{session}/mark', [\App\Http\Controllers\LibraryOperationsController::class,'mark'])->whereNumber('session')->name('inventory.mark');
+    Route::post('/inventory/{session}/close', [\App\Http\Controllers\LibraryOperationsController::class,'closeInventory'])->whereNumber('session')->name('inventory.close');
+    Route::get('/wishes', [\App\Http\Controllers\LibraryOperationsController::class,'wishes'])->name('wishes.index');
+    Route::post('/wishes', [\App\Http\Controllers\LibraryOperationsController::class,'wish'])->name('wishes.store');
+    Route::post('/wishes/{wish}/fulfill', [\App\Http\Controllers\LibraryOperationsController::class,'fulfill'])->whereNumber('wish')->name('wishes.fulfill');
+    Route::delete('/wishes/{wish}', [\App\Http\Controllers\LibraryOperationsController::class,'deleteWish'])->whereNumber('wish')->name('wishes.destroy');
+    Route::get('/citations/{format}/{book?}', [\App\Http\Controllers\CitationExportController::class,'download'])->whereIn('format',['bib','ris'])->name('citations.download');
+    Route::get('/imports', [\App\Http\Controllers\BulkImportController::class,'index'])->name('imports.index');
+    Route::post('/imports/preview', [\App\Http\Controllers\BulkImportController::class,'preview'])->middleware('throttle:5,1')->name('imports.preview');
+    Route::post('/imports/commit', [\App\Http\Controllers\BulkImportController::class,'commit'])->name('imports.commit');
     Route::get('/classifications', [\App\Http\Controllers\ClassificationController::class,'index'])->name('classifications.index');
     Route::post('/classifications', [\App\Http\Controllers\ClassificationController::class,'store'])->name('classifications.store');
     Route::put('/classifications/{classification}', [\App\Http\Controllers\ClassificationController::class,'update'])->name('classifications.update');
