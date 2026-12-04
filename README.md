@@ -11,11 +11,13 @@ Ein gemeinsamer, privat betriebener Bibliothekskatalog auf **Laravel 13 (PHP 8.3
 - ISBN-10/ISBN-13-Prüfzifferprüfung mit einheitlicher ISBN-13-Speicherung und Dublettenhinweis
 - ISBN-Metadatenvorschläge der DNB (SRU/MARC21), Open Library und Google Books, feldweise priorisiert; vor dem Speichern kontrollierbar
 - Manuelle Bucherfassung, Autoren, DDC-Hauptklassen und gemeinsame Schlagwortliste
-- Kamerascan mit nativer `BarcodeDetector`-API, wo der Browser dies unterstützt
+- Kamerascan mit nativer `BarcodeDetector`-API und ZXing-Fallback
 - Persönliche Lesestatus (für beide sichtbar), Leseliste und private/geteilte Anmerkungen
 - Hell gestaltete, responsive „Modern Heritage“-Oberfläche
 
-**Noch nicht implementiert:** Dauerhafte Feld-Provenienz beim Import, Coveransicht, vollständige DDC-Unterklassen, Änderungsprotokoll-Einträge, Papierkorb-Rückholung, durchgehender Serienerfassungsmodus, Accountverwaltung im Webinterface und vollständige Bearbeitung/Umstellung der Sichtbarkeit vorhandener Anmerkungen. Die entsprechenden Datenbankgrundlagen sind teilweise angelegt. Externe Schnittstellen benötigen eine erreichbare Internetverbindung; ihre Verfügbarkeit und Lizenzbedingungen sind vor Produktivbetrieb zu prüfen.
+**Weitere Funktionen:** Coveransicht, Serienerfassung, Metadatenherkunft, GND-Grundfunktion, Änderungsverlauf, Papierkorb, zentrale Verwaltung und CSV-Export.
+
+**Noch offen:** vollständige DDC-Unterklassen (Lizenzprüfung), vollständiges Audit-Log, Web-Accountverwaltung, Lockdateien und praktische Browser- sowie Deployment-Tests.
 
 ## Installation
 
@@ -42,6 +44,10 @@ Der Befehl `library:user` fragt das Passwort interaktiv ab; bitte die Beispiel-E
 
 **Wichtig:** Vor Produktivbetrieb `APP_DEBUG=false`, HTTPS, Sessions und Backups einrichten. Die webbasierte Registrierung ist nicht freigeschaltet. `composer.lock` und `package-lock.json` sollten beim ersten vollständigen Dependency-Install generiert und eingecheckt werden.
 
+## Docker und Backups
+
+Siehe [Betriebsanleitung](docs/deployment.md). Die Container-Konfiguration ist zunächst für SQLite und einen vorgeschalteten HTTPS-Reverse-Proxy ausgelegt.
+
 ## Datenmodell
 
 - `books`: bibliografische Ausgaben, genau eine Klassifikation
@@ -60,6 +66,7 @@ Die Datenbank-Seed-Datei legt zunächst die drei vereinbarten Standorte, zwei Pl
 
 ```bash
 php artisan test
+npm test
 npm run build
 ```
 
