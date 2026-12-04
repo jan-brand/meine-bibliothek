@@ -89,3 +89,23 @@ document.querySelectorAll('[data-keyword-picker]').forEach((picker) => {
 });
 
 import './scanner.js';
+
+// Navigation remains visible without JavaScript.
+const menu = document.querySelector('[data-menu-toggle]');
+const nav = document.getElementById('main-nav');
+if (menu && nav) {
+    const mobile = window.matchMedia('(max-width: 760px)');
+    const setOpen = open => {
+        menu.setAttribute('aria-expanded', String(open));
+        nav.classList.toggle('is-open', open);
+    };
+    document.documentElement.classList.add('menu-ready');
+    menu.addEventListener('click', () => setOpen(menu.getAttribute('aria-expanded') !== 'true'));
+    mobile.addEventListener('change', () => setOpen(false));
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && mobile.matches && nav.classList.contains('is-open')) {
+            setOpen(false);
+            menu.focus();
+        }
+    });
+}
