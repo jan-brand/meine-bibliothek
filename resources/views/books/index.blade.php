@@ -17,7 +17,7 @@
         <div class="filter-bar">
             <div class="field">
                 <label for="q">Suche</label>
-                <input class="input" id="q" name="q" value="{{ request('q') }}" placeholder="Titel, Autor, ISBN oder Schlagwort">
+                <input class="input" id="q" name="q" value="{{ request('q') }}" placeholder="Titel, Autor, ISBN, Medien-ID oder Schlagwort">
             </div>
             <div class="field">
                 <label for="sort">Sortierung</label>
@@ -29,9 +29,10 @@
             </div>
             <button type="submit" class="btn btn-primary"><x-icon name="search" /> Suchen</button>
         </div>
-        <details class="catalog-filters" @if(request()->filled('owner') || request()->filled('location') || request()->filled('shelf') || request()->filled('classification') || request()->filled('keyword') || request()->filled('language')) open @endif>
+        <details class="catalog-filters" @if(request()->filled('media_id') || request()->filled('owner') || request()->filled('location') || request()->filled('shelf') || request()->filled('classification') || request()->filled('keyword') || request()->filled('language')) open @endif>
         <summary>Weitere Filter</summary>
         <div class="filter-grid">
+            <div class="field"><label for="media_id">Medien-ID (mit Prüfzeichen)</label><input id="media_id" name="media_id" class="input" value="{{ request('media_id') }}" maxlength="7" autocapitalize="characters" spellcheck="false"></div>
             <div class="field">
                 <label for="owner">Besitzer</label>
                 <select id="owner" name="owner"><option value="">Alle Besitzer</option>
@@ -100,7 +101,7 @@
         </div>
     @else
     <div class="table-scroll" role="region" aria-label="Buchliste" tabindex="0">
-        <table class="book-table">
+        <table class="book-table catalog-table">
             <thead><tr><th>Cover</th><th>Titel / Autor</th><th>Jahr</th><th>Klassifikation</th><th>Exemplare</th></tr></thead>
             <tbody>
             @forelse ($books as $book)
