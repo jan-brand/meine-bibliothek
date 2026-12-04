@@ -31,6 +31,7 @@
             </div>
         @endif
         <div class="form-grid">
+            <div class="field"><label for="media_type">Medientyp</label><select name="media_type" id="media_type">@foreach(\App\Support\MediaTypes::LABELS as $type=>$label)<option value="{{ $type }}" @selected(old('media_type', $book->media_type ?? 'book') === $type)>{{ $label }}</option>@endforeach</select></div>
             <div class="field">
                 <label for="isbn">ISBN-10 oder ISBN-13</label>
                 <input id="isbn" class="input" name="isbn" value="{{ old('isbn', $book->isbn13 ?: $book->isbn10) }}" placeholder="978…" inputmode="numeric">
