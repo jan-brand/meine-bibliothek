@@ -29,6 +29,8 @@
             </div>
             <button type="submit" class="btn btn-primary"><x-icon name="search" /> Suchen</button>
         </div>
+        <details class="catalog-filters" @if(request()->filled('owner') || request()->filled('location') || request()->filled('shelf') || request()->filled('classification') || request()->filled('keyword') || request()->filled('language')) open @endif>
+        <summary>Weitere Filter</summary>
         <div class="filter-grid">
             <div class="field">
                 <label for="owner">Besitzer</label>
@@ -68,6 +70,8 @@
                 <a href="{{ route('books.index') }}" class="btn btn-outline">Filter zurücksetzen</a>
             </div>
         </div>
+        <button type="submit" class="btn btn-primary filter-apply">Filter anwenden</button>
+        </details>
     </form>
     <hr class="divider">
     <div class="button-row" style="justify-content:space-between;margin-bottom:16px">
@@ -95,7 +99,7 @@
             @endforelse
         </div>
     @else
-    <div class="table-scroll">
+    <div class="table-scroll" role="region" aria-label="Buchliste" tabindex="0">
         <table class="book-table">
             <thead><tr><th>Cover</th><th>Titel / Autor</th><th>Jahr</th><th>Klassifikation</th><th>Exemplare</th></tr></thead>
             <tbody>
@@ -112,12 +116,12 @@
                         @if ($book->subtitle)<div class="muted">{{ $book->subtitle }}</div>@endif
                         <div class="muted" style="font-size:.8rem">{{ $book->people->where('pivot.role','author')->pluck('name')->join(', ') ?: 'Ohne Autorenangabe' }}</div>
                     </td>
-                    <td>{{ $book->publication_year ?: '–' }}</td>
-                    <td><small>{{ $book->classification?->code }} · {{ $book->classification?->name }}</small></td>
-                    <td>{{ $book->copies_count }}</td>
+                    <td data-label="Jahr">{{ $book->publication_year ?: '–' }}</td>
+                    <td data-label="Klassifikation"><small>{{ $book->classification?->code }} · {{ $book->classification?->name }}</small></td>
+                    <td data-label="Exemplare">{{ $book->copies_count }}</td>
                 </tr>
             @empty
-                <tr><td colspan="5"><div class="empty">Keine Bücher gefunden. <a href="{{ route('books.create') }}">Erstes Buch erfassen</a>.</div></td></tr>
+                <tr class="empty-row"><td colspan="5"><div class="empty">Keine Bücher gefunden. <a href="{{ route('books.create') }}">Erstes Buch erfassen</a>.</div></td></tr>
             @endforelse
             </tbody>
         </table>
