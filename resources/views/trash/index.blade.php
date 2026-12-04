@@ -10,7 +10,7 @@
             <span>{{ $book->title }} <small>{{ $book->deleted_at->format('d.m.Y H:i') }}</small></span>
             <form method="POST" action="{{ route('trash.books.restore', $book->id) }}">
                 @csrf
-                <button class="btn btn-outline btn-sm">Wiederherstellen</button>
+                <button class="btn btn-outline btn-sm"><x-icon name="restore" /> Wiederherstellen</button>
             </form>
         </div>
     @empty
@@ -25,7 +25,7 @@
             <span>{{ $copy->book->title }} · Exemplar #{{ $copy->id }} <small>{{ $copy->deleted_at->format('d.m.Y H:i') }}</small></span>
             <form method="POST" action="{{ route('trash.copies.restore', $copy->id) }}">
                 @csrf
-                <button class="btn btn-outline btn-sm">Wiederherstellen</button>
+                <button class="btn btn-outline btn-sm"><x-icon name="restore" /> Wiederherstellen</button>
             </form>
         </div>
     @empty
