@@ -52,8 +52,8 @@
             </div>
             <div class="field">
                 <label for="classification">Klassifikation</label>
-                <select id="classification" name="classification"><option value="">Alle Kategorien</option>
-                    @foreach ($classifications as $classification)<option value="{{ $classification->id }}" @selected(request('classification') == $classification->id)>{{ $classification->code }} · {{ $classification->name }}</option>@endforeach
+                <select id="classification" name="classification" data-ddc><option value="">Alle Kategorien</option>
+                    @foreach ($classifications as $classification)<option value="{{ $classification->id }}" data-parent="{{ $classification->parent_id }}" @selected(request('classification') == $classification->id)>{{ $classification->code }} · {{ $classification->name }}</option>@endforeach
                 </select>
             </div>
             <div class="field">
