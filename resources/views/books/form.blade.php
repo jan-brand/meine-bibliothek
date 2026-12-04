@@ -81,10 +81,10 @@
         <h2>Inhaltliche Erschließung</h2>
         <div class="field">
             <label for="classification_id">DDC / DNB-Sachgruppe *</label>
-            <select id="classification_id" name="classification_id" required>
+            <select id="classification_id" name="classification_id" data-ddc required>
                 <option value="">Kategorie auswählen</option>
                 @foreach ($classifications as $classification)
-                    <option value="{{ $classification->id }}" @selected(old('classification_id', $book->classification_id) == $classification->id)>{{ $classification->code }} · {{ $classification->name }}</option>
+                    <option value="{{ $classification->id }}" data-parent="{{ $classification->parent_id }}" @selected(old('classification_id', $book->classification_id) == $classification->id)>{{ $classification->code }} · {{ $classification->name }}</option>
                 @endforeach
             </select>
             <div class="help">Importierte Sachgruppen können vor dem Speichern korrigiert werden.</div>
