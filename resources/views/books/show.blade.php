@@ -10,6 +10,7 @@
         @if ($book->subtitle)<p class="subtitle">{{ $book->subtitle }}</p>@endif
     </div>
     <div class="button-row">
+        <a class="btn btn-outline btn-sm" href="{{ route('citations.download',['bib',$book]) }}">BibTeX</a><a class="btn btn-outline btn-sm" href="{{ route('citations.download',['ris',$book]) }}">RIS</a>
         <a class="btn btn-outline" href="{{ route('books.edit', $book) }}"><x-icon name="edit" /> Metadaten bearbeiten</a>
         <form action="{{ route('books.destroy', $book) }}" method="POST" onsubmit="return confirm('Buch in den Papierkorb verschieben?')">
             @csrf @method('DELETE')
@@ -31,6 +32,7 @@
                     <h2 style="margin-bottom:3px">{{ $book->title }}</h2>
                     <p class="subtitle" style="margin-bottom:16px">{{ $book->people->where('pivot.role', 'author')->pluck('name')->join(', ') ?: 'Ohne Autorenangabe' }}</p>
                     <dl class="detail-grid">
+                        <dt>Medientyp</dt><dd>{{ \App\Support\MediaTypes::LABELS[$book->media_type] ?? 'Buch' }}</dd>
                         <dt>ISBN</dt><dd>{{ $book->isbn13 ?: ($book->isbn10 ?: '–') }}</dd>
                         <dt>Verlag</dt><dd>{{ $book->publisher ?: '–' }}</dd>
                         <dt>Jahr</dt><dd>{{ $book->publication_year ?: '–' }}</dd>
@@ -78,7 +80,7 @@
                     @forelse ($book->copies as $copy)
                         <tr>
                             <td colspan="4">
-                                <p class="media-id-label">Medien-ID: <strong>{{ \App\Support\MediaId::format($copy->media_id) }}</strong></p>
+                                <a class="btn btn-outline btn-sm" href="{{ route('loans.index',['media_id'=>$copy->media_id]) }}">Ausleihe</a><p class="media-id-label">Medien-ID: <strong>{{ \App\Support\MediaId::format($copy->media_id) }}</strong></p>
                                 <form action="{{ route('copies.update', $copy) }}" method="POST" class="inline-form">
                                     @csrf @method('PUT')
                                     <div class="field">
