@@ -205,6 +205,8 @@ class BookController extends Controller
             'language' => ['nullable', 'string', 'max:10'],
             'cover_url' => ['nullable', 'url', 'starts_with:https://', 'max:2048'],
             'description' => ['nullable', 'string', 'max:30000'],
+            'ddc_notations' => ['nullable', 'string', 'max:2000'],
+            'dnb_subject_groups' => ['nullable', 'string', 'max:2000'],
             'classification_id' => ['required', 'integer', 'exists:classifications,id'],
             'authors' => ['nullable', 'string', 'max:3000'],
             'keywords_text' => ['nullable', 'string', 'max:3000'],
