@@ -53,7 +53,7 @@ class ClassificationController extends Controller
     public function destroy(Classification $classification)
     {
         DB::transaction(function() use ($classification) {
-            if ($classification->level===1 || $classification->children()->exists() || Book::withTrashed()->where('classification_id',$classification->id)->exists()) {
+            if ((int)$classification->level===1 || $classification->children()->exists() || Book::withTrashed()->where('classification_id',$classification->id)->exists()) {
                 throw ValidationException::withMessages(['classification'=>'Hauptklassen, verwendete Klassen und Klassen mit Unterklassen können nicht gelöscht werden.']);
             }
             $classification->delete();
