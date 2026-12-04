@@ -10,6 +10,8 @@ const fieldNames = {
     description: 'Beschreibung',
     cover_url: 'Cover',
     classification_id: 'Klassifikation',
+    ddc_notations: 'DDC-Notationen',
+    dnb_subject_groups: 'DNB-Sachgruppen',
     keywords_text: 'Schlagwörter',
 };
 const sourceNames = { dnb: 'DNB', open_library: 'Open Library', google_books: 'Google Books' };
