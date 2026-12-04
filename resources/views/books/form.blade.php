@@ -24,6 +24,7 @@
                     <span class="help" data-scanner-feedback>Oder die ISBN direkt eingeben.</span>
                 </div>
                 <video hidden playsinline muted></video>
+                <div class="field"><label for="barcode-photo">Barcode fotografieren oder Bild auswählen</label><input id="barcode-photo" type="file" accept="image/*" capture="environment" data-scanner-photo><p class="help">Auch im lokalen HTTP-Netzwerk nutzbar, sofern der Browser die Fotoauswahl unterstützt.</p></div>
                 <button hidden type="button" class="btn btn-outline btn-sm" data-scanner-stop>Scan beenden</button>
                 <p class="help" role="status" data-metadata-feedback>Importvorschläge der DNB, Open Library und Google Books werden vor dem Speichern geprüft.</p>
                 <div data-metadata-alternatives></div>
@@ -79,14 +80,18 @@
     <section class="panel">
         <h2>Inhaltliche Erschließung</h2>
         <div class="field">
-            <label for="classification_id">DDC-Hauptklassifikation *</label>
+            <label for="classification_id">DDC / DNB-Sachgruppe *</label>
             <select id="classification_id" name="classification_id" required>
                 <option value="">Kategorie auswählen</option>
                 @foreach ($classifications as $classification)
                     <option value="{{ $classification->id }}" @selected(old('classification_id', $book->classification_id) == $classification->id)>{{ $classification->code }} · {{ $classification->name }}</option>
                 @endforeach
             </select>
-            <div class="help">Die Datenbank unterstützt drei Ebenen; zunächst sind die zehn Hauptgruppen hinterlegt.</div>
+            <div class="help">Importierte Sachgruppen können vor dem Speichern korrigiert werden.</div>
+        </div>
+        <div class="form-grid">
+            <div class="field"><label for="ddc_notations">Original-DDC-Notationen</label><input id="ddc_notations" name="ddc_notations" value="{{ old('ddc_notations', $book->ddc_notations) }}" class="input"></div>
+            <div class="field"><label for="dnb_subject_groups">DNB-Sachgruppen (Original)</label><input id="dnb_subject_groups" name="dnb_subject_groups" value="{{ old('dnb_subject_groups', $book->dnb_subject_groups) }}" class="input"></div>
         </div>
         <div style="height:16px"></div>
         <div class="field">
