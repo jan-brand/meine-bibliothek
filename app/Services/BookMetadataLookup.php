@@ -125,7 +125,7 @@ class BookMetadataLookup
                     }
                 }
                 $classification = null;
-                foreach (array_unique(array_merge($groups, $notations)) as $code) {
+                foreach (array_unique($notations) as $code) {
                     $classification = Classification::where('code', $code)->first();
                     if (! $classification && ctype_digit($code[0])) {
                         $classification = Classification::where('code', substr($code, 0, 3))->first()
@@ -135,6 +135,7 @@ class BookMetadataLookup
                     if ($classification) break;
                 }
 
+                // DNB subject groups are retained as metadata, not treated as exact DDC classes.
                 $keywordAuthorities = [];
                 foreach ($record->xpath('.//marc:datafield[@tag="650"]') ?: [] as $subject) {
                     $subject->registerXPathNamespace('marc', 'http://www.loc.gov/MARC21/slim');
