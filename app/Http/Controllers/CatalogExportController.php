@@ -11,7 +11,7 @@ class CatalogExportController extends Controller
         return response()->streamDownload(function () {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Buch-ID', 'Titel', 'Untertitel', 'Autoren', 'ISBN-13', 'Verlag', 'Jahr', 'Auflage', 'Seiten', 'Sprache', 'Klassifikation', 'Schlagwörter', 'Exemplar-ID', 'Medien-ID', 'Besitzer', 'Standort', 'Regal'], ';', '"', '');
+            fputcsv($out, ['Buch-ID', 'Titel', 'Untertitel', 'Autoren', 'ISBN-13', 'ISSN', 'DOI', 'Band', 'Heftnummer', 'Spieldauer (Min.)', 'Kartenmaßstab', 'Medientyp', 'Verlag', 'Jahr', 'Auflage', 'Seiten', 'Sprache', 'Klassifikation', 'Schlagwörter', 'Exemplar-ID', 'Medien-ID', 'Besitzer', 'Standort', 'Regal'], ';', '"', '');
 
             Book::with(['people', 'classification', 'keywords', 'copies.owner', 'copies.location', 'copies.shelf'])
                 ->chunkById(100, function ($books) use ($out) {
@@ -19,7 +19,7 @@ class CatalogExportController extends Controller
                         $common = [
                             $book->id, $book->title, $book->subtitle,
                             $book->people->where('pivot.role', 'author')->pluck('name')->join('; '),
-                            $book->isbn13, $book->publisher, $book->publication_year, $book->edition,
+                            $book->isbn13, $book->issn, $book->doi, $book->volume, $book->issue, $book->duration_minutes, $book->map_scale, $book->media_type, $book->publisher, $book->publication_year, $book->edition,
                             $book->page_count, $book->language, $book->classification?->code,
                             $book->keywords->pluck('name')->join('; '),
                         ];
