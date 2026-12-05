@@ -1,0 +1,11 @@
+@extends('layouts.app')
+@section('title',$collection->name)
+@section('content')
+<div class="page-heading"><div><p class="eyebrow">{{ $collection->kind==='series'?'Buchreihe':'Sammlung' }}</p><h1>{{ $collection->name }}</h1><p>{{ $collection->description }}</p></div><a class="btn btn-outline" href="{{ route('collections.index') }}">Zurück</a></div>
+<details class="panel"><summary>Sammlung bearbeiten</summary><form method="POST" action="{{ route('collections.update',$collection) }}" class="stack">@csrf @method('PUT')
+<div class="field"><label for="collection-name">Name</label><input id="collection-name" class="input" name="name" value="{{ $collection->name }}" required maxlength="255"></div>
+<div class="field"><label for="collection-description">Beschreibung</label><textarea id="collection-description" name="description">{{ $collection->description }}</textarea></div><button class="btn btn-primary">Speichern</button></form>
+<form method="POST" action="{{ route('collections.destroy',$collection) }}" onsubmit="return confirm('Sammlung löschen? Die Bücher bleiben erhalten.')">@csrf @method('DELETE')<button class="btn btn-danger">Sammlung löschen</button></form></details>
+<section class="panel"><form class="stack" method="POST" action="{{ route('collections.attach',$collection) }}">@csrf<div class="field"><label for="book_id">Buch</label><select id="book_id" name="book_id" required><option value="">Bitte wählen</option>@foreach($choices as $choice)<option value="{{ $choice->id }}">{{ $choice->title }}</option>@endforeach</select></div><div class="field"><label for="volume">Band / Nummer (optional)</label><input class="input" id="volume" name="volume" maxlength="80"></div><button class="btn btn-primary">Zuordnen</button></form></section>
+<section class="panel">@forelse($books as $book)<div class="reading-row"><div><a class="book-title" href="{{ route('books.show',$book) }}">{{ $book->title }}</a><p>{{ $book->pivot->volume }}</p></div><form method="POST" action="{{ route('collections.detach',[$collection,$book]) }}">@csrf @method('DELETE')<button class="btn btn-outline">Zuordnung entfernen</button></form></div>@empty<p>Keine Bücher zugeordnet.</p>@endforelse{{ $books->links() }}</section>
+@endsection
