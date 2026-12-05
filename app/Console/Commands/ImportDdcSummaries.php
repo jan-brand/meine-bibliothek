@@ -41,6 +41,15 @@ class ImportDdcSummaries extends Command
         }
         ksort($rows,SORT_STRING);
         $this->info(count($rows).' valid classes. Existing assignments are retained by code; legacy classes are not deleted.');
+        $existing = Classification::all()->keyBy('code');
+        $changed = 0; $new = 0; $legacy = 0;
+        foreach ($rows as $code => $name) {
+            $current = $existing->get($code);
+            if (!$current) $new++;
+            elseif ($current->name !== $name) $changed++;
+        }
+        foreach ($existing as $code => $current) if (!isset($rows[$code])) $legacy++;
+        $this->info("New: $new; changed captions: $changed; retained outside import: $legacy.");
         if(!$this->option('apply')){$this->info('Preview only. Use --apply after checking the source and its license.');return self::SUCCESS;}
         DB::transaction(function()use($rows){
             foreach($rows as $raw=>$name){
