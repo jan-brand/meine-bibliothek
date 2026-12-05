@@ -24,5 +24,10 @@ class AppServiceProvider extends ServiceProvider
     {
         Book::observe(CatalogObserver::class);
         Copy::observe(CatalogObserver::class);
+        foreach ([
+            \App\Models\Owner::class,\App\Models\Location::class,\App\Models\Shelf::class,
+            \App\Models\Classification::class,\App\Models\Person::class,\App\Models\Keyword::class,
+            \App\Models\LibraryCollection::class,\App\Models\DigitalMedium::class,
+        ] as $model) $model::observe(CatalogObserver::class);
     }
 }
