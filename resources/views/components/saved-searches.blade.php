@@ -5,7 +5,8 @@
 @empty<p class="help">Noch keine persönlichen Vorlagen.</p>@endforelse
 <form method="POST" action="{{ route('searches.store') }}" class="inline-form">@csrf
 @foreach(\App\Http\Controllers\SavedSearchController::KEYS as $key)
-@if(is_scalar(request($key)) && request($key)!=='')<input type="hidden" name="filters[{{ $key }}]" value="{{ request($key) }}">@endif
+@php($value = request($key, $key==='view'?$catalogView:($key==='sort'?$catalogSort:null)))
+@if(is_scalar($value) && $value!=='')<input type="hidden" name="filters[{{ $key }}]" value="{{ $value }}">@endif
 @endforeach
 <div class="field"><label for="search-name">Aktuelle Suche speichern als</label><input id="search-name" name="name" class="input" required maxlength="120"></div><button class="btn btn-outline">Vorlage speichern</button></form>
 </details>
