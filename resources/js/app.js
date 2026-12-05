@@ -111,11 +111,17 @@ if (menu && nav) {
 }
 
 import './classification.js';
+const pwaHelp=document.querySelector('[data-pwa-help]');
+const installed=window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+if(installed && pwaHelp) pwaHelp.hidden=true;
 if (window.isSecureContext && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if(!window.isSecureContext && pwaHelp){
+    const message=document.createElement('p');message.textContent='Für die App-Installation ist eine vertrauenswürdige HTTPS-Verbindung erforderlich.';pwaHelp.append(message);
+}
 let installEvent;
 const installButton=document.querySelector('[data-install-app]');
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installEvent=event;if(installButton)installButton.hidden=false;});
 installButton?.addEventListener('click',async()=>{if(!installEvent)return;await installEvent.prompt();installEvent=null;installButton.hidden=true;});
-window.addEventListener('appinstalled',()=>{if(installButton)installButton.hidden=true;});
+window.addEventListener('appinstalled',()=>{if(installButton)installButton.hidden=true;if(pwaHelp)pwaHelp.hidden=true;});
 
 import './gnd.js';
