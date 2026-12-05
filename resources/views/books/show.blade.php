@@ -33,6 +33,9 @@
                     <p class="subtitle" style="margin-bottom:16px">{{ $book->people->where('pivot.role', 'author')->pluck('name')->join(', ') ?: 'Ohne Autorenangabe' }}</p>
                     <dl class="detail-grid">
                         <dt>Medientyp</dt><dd>{{ \App\Support\MediaTypes::LABELS[$book->media_type] ?? 'Buch' }}</dd>
+                        @foreach(\App\Support\MediaDetails::LABELS as $key=>$label)
+                        @if($book->$key)<dt>{{ $label }}</dt><dd>{{ $book->$key }}</dd>@endif
+                        @endforeach
                         <dt>ISBN</dt><dd>{{ $book->isbn13 ?: ($book->isbn10 ?: '–') }}</dd>
                         <dt>Verlag</dt><dd>{{ $book->publisher ?: '–' }}</dd>
                         <dt>Jahr</dt><dd>{{ $book->publication_year ?: '–' }}</dd>
