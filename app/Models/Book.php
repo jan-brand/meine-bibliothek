@@ -15,6 +15,8 @@ class Book extends Model
         'classification_id', 'ddc_notations', 'dnb_subject_groups', 'created_by', 'updated_by',
     ];
 
+    public function digitalMedia() { return $this->hasMany(DigitalMedium::class); }
+
     public function classification()
     {
         return $this->belongsTo(Classification::class);
