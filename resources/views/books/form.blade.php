@@ -78,6 +78,10 @@
             </div>
         </div>
     </section>
+    <section class="panel"><h2>Erweiterte Mediendaten</h2><div class="form-grid">
+    @foreach(\App\Support\MediaDetails::LABELS as $key=>$label)
+    <div class="field"><label for="{{ $key }}">{{ $label }}</label><input id="{{ $key }}" name="{{ $key }}" class="input" value="{{ old($key,$book->$key) }}" @if($key==='duration_minutes') type="number" min="1" max="100000" @else maxlength="{{ $key==='doi'?300:($key==='issn'?20:80) }}" @endif></div>
+    @endforeach</div><p class="help">Alle Angaben sind optional. ISSN wird mit Prüfziffer geprüft, DOI auf Format.</p></section>
     <section class="panel">
         <h2>Inhaltliche Erschließung</h2>
         <div class="field">
