@@ -276,4 +276,5 @@
         </section>
     </aside>
 </div>
+<x-digital-media :book="$book" />
 @endsection
