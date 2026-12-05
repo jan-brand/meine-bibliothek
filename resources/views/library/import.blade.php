@@ -1,0 +1,9 @@
+@extends('layouts.app')
+@section('title','Massenimport')
+@section('content')
+<h1>CSV- und ISBN-Import</h1><section class="panel"><h2>Vorschau erstellen</h2><p class="help">UTF-8 CSV mit Kopfzeile title;isbn;authors;publisher;year (max. 100 Zeilen), oder bis zu fünf ISBNs je Recherche. Vorhandene ISBNs werden nicht überschrieben.</p>
+<form action="{{ route('imports.preview') }}" method="POST" enctype="multipart/form-data" class="stack">@csrf<div class="field"><label for="csv">CSV-Datei</label><input id="csv" type="file" name="csv" accept=".csv,text/csv,text/plain"></div><div class="field"><label for="isbns">ISBN-Liste (eine je Zeile)</label><textarea id="isbns" name="isbns"></textarea></div><button class="btn btn-primary">Vorschau erstellen</button></form></section>
+@if(count($rows))<section class="panel"><h2>Import bestätigen</h2><form action="{{ route('imports.commit') }}" method="POST" class="stack">@csrf
+@foreach($rows as $i=>$row)<div class="note">@if(isset($row['error']))<strong>{{ $row['isbn']??'' }} {{ $row['title']??'' }}</strong><p>{{ $row['error'] }}</p>@else<label><input type="checkbox" name="selected[]" value="{{ $i }}" checked> {{ $row['title'] }} · {{ $row['isbn'] }}</label><p class="help">{{ $row['authors'] }} · {{ $row['publisher'] }} · {{ $row['year'] }}</p>@endif</div>@endforeach
+<div class="form-grid">@foreach(['owner_id'=>['Besitzer',$owners],'location_id'=>['Standort',$locations],'classification_id'=>['Klassifikation',$classes]] as $key=>[$label,$choices])<div class="field"><label for="{{ $key }}">{{ $label }}</label><select name="{{ $key }}" id="{{ $key }}" required><option value="">Bitte wählen</option>@foreach($choices as $choice)<option value="{{ $choice->id }}">{{ $choice->name }}</option>@endforeach</select></div>@endforeach</div><button class="btn btn-primary">Ausgewählte Titel importieren</button></form></section>@endif
+@endsection
