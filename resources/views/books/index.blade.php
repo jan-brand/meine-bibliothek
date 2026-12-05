@@ -11,9 +11,10 @@
     </div>
     <a class="btn btn-primary" href="{{ route('books.create') }}"><x-icon name="plus" /> Buch hinzufügen</a>
 </div>
+<x-saved-searches :saved-searches="$savedSearches" />
 <section class="panel">
     <form method="GET" action="{{ route('books.index') }}">
-        <input type="hidden" name="view" value="{{ request('view') === 'covers' ? 'covers' : 'table' }}">
+        <input type="hidden" name="view" value="{{ $catalogView === 'covers' ? 'covers' : 'table' }}">
         <div class="filter-bar">
             <div class="field">
                 <label for="q">Suche</label>
@@ -23,15 +24,16 @@
                 <label for="sort">Sortierung</label>
                 <select id="sort" name="sort">
                     @foreach (['title' => 'Titel A–Z', 'author' => 'Autor A–Z', 'year' => 'Erscheinungsjahr (neueste)', 'newest' => 'Zuletzt erfasst'] as $value => $label)
-                        <option value="{{ $value }}" @selected(request('sort','title') === $value)>{{ $label }}</option>
+                        <option value="{{ $value }}" @selected($catalogSort === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
             <button type="submit" class="btn btn-primary"><x-icon name="search" /> Suchen</button>
         </div>
-        <details class="catalog-filters" @if(request()->filled('media_type') || request()->filled('year_from') || request()->filled('year_to') || request()->filled('author') || request()->filled('publisher') || request()->filled('collection') || request()->filled('media_id') || request()->filled('owner') || request()->filled('location') || request()->filled('shelf') || request()->filled('classification') || request()->filled('keyword') || request()->filled('language')) open @endif>
+        <details class="catalog-filters" @if(request()->filled('issn') || request()->filled('doi') || request()->filled('media_type') || request()->filled('year_from') || request()->filled('year_to') || request()->filled('author') || request()->filled('publisher') || request()->filled('collection') || request()->filled('media_id') || request()->filled('owner') || request()->filled('location') || request()->filled('shelf') || request()->filled('classification') || request()->filled('keyword') || request()->filled('language')) open @endif>
         <summary>Weitere Filter</summary>
         <div class="filter-grid">
+            @foreach(['issn'=>'ISSN','doi'=>'DOI'] as $key=>$label)<div class="field"><label for="{{ $key }}">{{ $label }}</label><input id="{{ $key }}" name="{{ $key }}" class="input" value="{{ request($key) }}"></div>@endforeach
             <div class="field"><label for="media_type">Medientyp</label><select name="media_type" id="media_type"><option value="">Alle</option>@foreach(\App\Support\MediaTypes::LABELS as $type=>$label)<option value="{{ $type }}" @selected(request('media_type')===$type)>{{ $label }}</option>@endforeach</select></div>
             @foreach(['year_from'=>'Erscheinungsjahr von','year_to'=>'Erscheinungsjahr bis','author'=>'Autor','publisher'=>'Verlag'] as $key=>$label)<div class="field"><label for="{{ $key }}">{{ $label }}</label><input id="{{ $key }}" name="{{ $key }}" class="input" value="{{ request($key) }}" @if(str_starts_with($key,'year')) type="number" min="1450" max="2200" @endif></div>@endforeach
             <div class="field"><label for="collection">Reihe / Sammlung</label><select id="collection" name="collection"><option value="">Alle</option>@foreach($collections as $collection)<option value="{{ $collection->id }}" @selected(request('collection')==$collection->id)>{{ $collection->name }}</option>@endforeach</select></div>
@@ -81,11 +83,11 @@
     <div class="button-row" style="justify-content:space-between;margin-bottom:16px">
         <p class="subtitle">{{ $books->total() }} Buchausgabe(n) gefunden</p>
         <div class="button-row">
-            <a class="btn {{ request('view') !== 'covers' ? 'btn-primary' : 'btn-outline' }} btn-sm" href="{{ route('books.index', array_merge(request()->except('page'), ['view'=>'table'])) }}"><x-icon name="list" /> Tabelle</a>
-            <a class="btn {{ request('view') === 'covers' ? 'btn-primary' : 'btn-outline' }} btn-sm" href="{{ route('books.index', array_merge(request()->except('page'), ['view'=>'covers'])) }}"><x-icon name="layout-grid" /> Coveransicht</a>
+            <a class="btn {{ $catalogView !== 'covers' ? 'btn-primary' : 'btn-outline' }} btn-sm" href="{{ route('books.index', array_merge(request()->except('page'), ['view'=>'table'])) }}"><x-icon name="list" /> Tabelle</a>
+            <a class="btn {{ $catalogView === 'covers' ? 'btn-primary' : 'btn-outline' }} btn-sm" href="{{ route('books.index', array_merge(request()->except('page'), ['view'=>'covers'])) }}"><x-icon name="layout-grid" /> Coveransicht</a>
         </div>
     </div>
-    @if (request('view') === 'covers')
+    @if ($catalogView === 'covers')
         <div class="cover-grid">
             @forelse ($books as $book)
                 <a class="cover-card" href="{{ route('books.show', $book) }}">
