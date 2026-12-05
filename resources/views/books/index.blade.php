@@ -11,7 +11,7 @@
     </div>
     <a class="btn btn-primary" href="{{ route('books.create') }}"><x-icon name="plus" /> Buch hinzufügen</a>
 </div>
-<x-saved-searches :saved-searches="$savedSearches" />
+<x-saved-searches :saved-searches="$savedSearches" :catalog-view="$catalogView" :catalog-sort="$catalogSort" />
 <section class="panel">
     <form method="GET" action="{{ route('books.index') }}">
         <input type="hidden" name="view" value="{{ $catalogView === 'covers' ? 'covers' : 'table' }}">
