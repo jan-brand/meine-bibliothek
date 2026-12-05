@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="{{ auth()->user()?->theme ?? 'system' }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#243e35">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="icon" href="{{ asset('library-icon.svg') }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="{{ asset('icon-192.png') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Katalog') · {{ config('app.name', 'Meine Bibliothek') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -25,6 +27,7 @@
                 <a href="{{ route('books.index') }}"><x-icon name="books" /> Katalog</a>
                 <a href="{{ route('books.create') }}"><x-icon name="plus" /> Buch hinzufügen</a>
                 <a href="{{ route('settings.catalog') }}"><x-icon name="settings" /> Verwaltung</a>
+                <a href="{{ route('profile.index') }}">Mein Profil</a>
                 <a href="{{ route('trash.index') }}"><x-icon name="trash" /> Papierkorb</a>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
@@ -45,7 +48,8 @@
         </div>
     @endif
     @yield('content')
-    <div class="pwa-install"><button type="button" class="btn btn-outline" data-install-app hidden>App installieren</button><details><summary>Als App nutzen</summary><p>Im Browsermenü „App installieren“ oder „Zum Home-Bildschirm“ wählen. HTTPS und eine Verbindung zum Server sind erforderlich.</p></details></div>
+    <div class="pwa-install" data-pwa-help><button type="button" class="btn btn-outline" data-install-app hidden>App installieren</button><details><summary>Als App nutzen</summary><p>Im Browsermenü „App installieren“ oder „Zum Home-Bildschirm“ wählen. HTTPS und eine Verbindung zum Server sind erforderlich.</p></details></div>
 </main>
+@auth<nav class="app-shortcuts" aria-label="App-Schnellzugriff"><a href="{{ route('dashboard') }}">Übersicht</a><a href="{{ route('books.index') }}">Katalog</a><a href="{{ route('books.create') }}"><x-icon name="plus" /> Erfassen</a><a href="{{ route('profile.index') }}">Profil</a></nav>@endauth
 </body>
 </html>
