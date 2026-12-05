@@ -11,6 +11,11 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/activity', [\App\Http\Controllers\ActivityController::class,'index'])->name('activity.index');
+    Route::post('/books/{book}/media', [\App\Http\Controllers\DigitalMediaController::class,'store'])->name('media.store');
+    Route::get('/media/{medium}', [\App\Http\Controllers\DigitalMediaController::class,'download'])->name('media.download');
+    Route::delete('/media/{medium}', [\App\Http\Controllers\DigitalMediaController::class,'destroy'])->name('media.destroy');
+    Route::post('/media/{medium}/restore', [\App\Http\Controllers\DigitalMediaController::class,'restore'])->whereNumber('medium')->name('media.restore');
     Route::get('/profile', [\App\Http\Controllers\PersonalSettingsController::class,'index'])->name('profile.index');
     Route::put('/profile', [\App\Http\Controllers\PersonalSettingsController::class,'update'])->name('profile.update');
     Route::put('/profile/password', [\App\Http\Controllers\PersonalSettingsController::class,'password'])->middleware('throttle:6,1')->name('profile.password');
