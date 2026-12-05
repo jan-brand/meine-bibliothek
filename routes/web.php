@@ -11,6 +11,11 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/profile', [\App\Http\Controllers\PersonalSettingsController::class,'index'])->name('profile.index');
+    Route::put('/profile', [\App\Http\Controllers\PersonalSettingsController::class,'update'])->name('profile.update');
+    Route::put('/profile/password', [\App\Http\Controllers\PersonalSettingsController::class,'password'])->middleware('throttle:6,1')->name('profile.password');
+    Route::post('/searches', [\App\Http\Controllers\SavedSearchController::class,'store'])->name('searches.store');
+    Route::delete('/searches/{search}', [\App\Http\Controllers\SavedSearchController::class,'destroy'])->whereNumber('search')->name('searches.destroy');
     Route::get('/loans', [\App\Http\Controllers\LibraryOperationsController::class,'loans'])->name('loans.index');
     Route::post('/loans', [\App\Http\Controllers\LibraryOperationsController::class,'lend'])->name('loans.store');
     Route::post('/loans/{loan}/return', [\App\Http\Controllers\LibraryOperationsController::class,'returnLoan'])->whereNumber('loan')->name('loans.return');
