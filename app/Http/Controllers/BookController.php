@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\{Book, Classification, Copy, Keyword, Location, Owner, Person, Shelf};
 use App\Support\Isbn;
+use App\Support\MediaDetails;
 use App\Support\MediaTypes;
 use App\Support\MediaId;
 use App\Services\MetadataProvenance;
@@ -24,6 +25,7 @@ class BookController extends Controller
                 $builder->where('title', 'like', '%'.$search.'%')
                     ->orWhere('subtitle', 'like', '%'.$search.'%')
                     ->orWhere('isbn13', 'like', '%'.$search.'%')
+                    ->orWhere('issn','like','%'.$search.'%')->orWhere('doi','like','%'.$search.'%')
                     ->orWhereHas('copies', fn ($q) => $q->where('media_id', MediaId::normalize($search) ?? ''))
                     ->orWhereHas('people', fn ($q) => $q->where('name', 'like', '%'.$search.'%'))
                     ->orWhereHas('keywords', fn ($q) => $q->where('name', 'like', '%'.$search.'%'));
@@ -71,6 +73,7 @@ class BookController extends Controller
         }
 
         $advanced=$request->validate([
+            'issn'=>'nullable|string|max:20','doi'=>'nullable|string|max:300',
             'media_type'=>['nullable',Rule::in(array_keys(MediaTypes::LABELS))],
             'year_from'=>'nullable|integer|min:1450|max:2200',
             'year_to'=>'nullable|integer|min:1450|max:2200',
@@ -84,7 +87,15 @@ class BookController extends Controller
         if(!empty($advanced['author']))$query->whereHas('people',fn($q)=>$q->where('book_person.role','author')->where('name','like','%'.$advanced['author'].'%'));
         if(!empty($advanced['publisher']))$query->where('publisher','like','%'.$advanced['publisher'].'%');
         if(!empty($advanced['collection']))$query->whereIn('id',DB::table('book_library_collection')->where('library_collection_id',$advanced['collection'])->select('book_id'));
-        $sort = $request->query('sort', 'title');
+        foreach(['issn','doi'] as $identifier){
+            if(!empty($advanced[$identifier])){
+                $value=MediaDetails::$identifier($advanced[$identifier]);
+                if(!$value)throw ValidationException::withMessages([$identifier=>'Ungültiges Kennungsformat.']);
+                $query->whereRaw('LOWER('.$identifier.') = ?', [strtolower($value)]);
+            }
+        }
+        $sort = $request->query('sort', $request->user()->catalog_sort ?? 'title');
+        $catalogView = $request->query('view', $request->user()->catalog_view ?? 'table')==='covers'?'covers':'table';
         match ($sort) {
             'year' => $query->orderByDesc('publication_year')->orderBy('title'),
             'newest' => $query->latest(),
@@ -98,7 +109,9 @@ class BookController extends Controller
         };
 
         return view('books.index', [
-            'books' => $query->paginate(20)->withQueryString(),
+            'books' => $query->paginate((int)($request->user()->catalog_page_size ?? 20))->withQueryString(),
+            'catalogView'=>$catalogView,'catalogSort'=>$sort,
+            'savedSearches'=>DB::table('saved_searches')->where('user_id',$request->user()->id)->orderBy('name')->get(),
             'collections'=>\App\Models\LibraryCollection::orderBy('name')->get(),
             'owners' => Owner::orderBy('name')->get(),
             'locations' => Location::orderBy('name')->get(),
@@ -224,6 +237,7 @@ class BookController extends Controller
     {
         $data = $request->validate([
             'media_type'=>['sometimes','required',Rule::in(array_keys(MediaTypes::LABELS))],
+            'issn'=>'nullable|string|max:20','doi'=>'nullable|string|max:300','volume'=>'nullable|string|max:80','issue'=>'nullable|string|max:80','duration_minutes'=>'nullable|integer|min:1|max:100000','map_scale'=>'nullable|string|max:80',
             'isbn' => ['nullable', 'string', 'max:32'],
             'title' => ['required', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:255'],
@@ -241,6 +255,13 @@ class BookController extends Controller
             'keywords_text' => ['nullable', 'string', 'max:3000'],
         ]);
 
+        foreach(['issn','doi'] as $identifier){
+            if(!empty($data[$identifier])){
+                $normalized=MediaDetails::$identifier($data[$identifier]);
+                if(!$normalized)throw ValidationException::withMessages([$identifier=>'Ungültiges Kennungsformat oder Prüfzeichen.']);
+                $data[$identifier]=$normalized;
+            }
+        }
         $isbnInput = trim((string) ($data['isbn'] ?? ''));
         $isbn13 = Isbn::toIsbn13($isbnInput);
 
