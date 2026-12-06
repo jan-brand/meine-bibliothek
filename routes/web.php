@@ -11,6 +11,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/settings/system', [\App\Http\Controllers\SystemHealthController::class,'index'])->name('system.health');
     Route::get('/activity', [\App\Http\Controllers\ActivityController::class,'index'])->name('activity.index');
     Route::post('/books/{book}/media', [\App\Http\Controllers\DigitalMediaController::class,'store'])->name('media.store');
     Route::get('/media/{medium}', [\App\Http\Controllers\DigitalMediaController::class,'download'])->name('media.download');
