@@ -8,3 +8,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 \Illuminate\Support\Facades\Schedule::command('library:backup --keep=14')->dailyAt('03:00')->timezone('Europe/Berlin')->withoutOverlapping();
+
+\Illuminate\Support\Facades\Schedule::command('library:backup-full --keep=7')->weeklyOn(7, '04:00')->timezone('Europe/Berlin')->withoutOverlapping();
