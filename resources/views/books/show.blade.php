@@ -18,9 +18,12 @@
         </form>
     </div>
 </div>
+<nav class="section-nav" aria-label="Abschnitte dieser Medienausgabe">
+    <a href="#bibliographic">Metadaten</a><a href="#classification">Erschließung</a><a href="#physical-copies">Exemplare ({{ $book->copies->count() }})</a><a href="#digital-media">Dateien</a><a href="#reading">Lektüre</a><a href="#annotations">Anmerkungen</a>
+</nav>
 <div class="grid-two">
     <div class="stack">
-        <section class="panel">
+        <section class="panel" id="bibliographic">
             <div class="book-hero">
                 @if ($book->cover_url)
                     <img class="cover-large" src="{{ $book->cover_url }}" alt="Cover von {{ $book->title }}">
@@ -52,7 +55,7 @@
             @endif
         </section>
 
-        <section class="panel">
+        <section class="panel" id="classification">
             <h2>Inhaltliche Erschließung</h2>
             <p class="eyebrow">Klassifikation</p>
             <p>
@@ -74,7 +77,7 @@
             </div>
         </section>
 
-        <section class="panel">
+        <section class="panel" id="physical-copies">
             <h2>Physische Exemplare ({{ $book->copies->count() }})</h2>
             <div class="table-scroll">
                 <table class="book-table copy-table">
@@ -83,7 +86,7 @@
                     @forelse ($book->copies as $copy)
                         <tr>
                             <td colspan="4">
-                                <a class="btn btn-outline btn-sm" href="{{ route('loans.index',['media_id'=>$copy->media_id]) }}">Ausleihe</a><p class="media-id-label">Medien-ID: <strong>{{ \App\Support\MediaId::format($copy->media_id) }}</strong></p>
+                                <a class="btn btn-outline btn-sm" href="{{ route('loans.index',['media_id'=>$copy->media_id]) }}">Ausleihe</a><p class="media-id-label">Medien-ID: <strong>{{ \App\Support\MediaId::format($copy->media_id) }}</strong> <button type="button" class="btn btn-outline btn-sm" data-copy-id="{{ \App\Support\MediaId::format($copy->media_id) }}" hidden>Kopieren</button><span class="help" role="status" data-copy-feedback></span></p>
                                 <form action="{{ route('copies.update', $copy) }}" method="POST" class="inline-form">
                                     @csrf @method('PUT')
                                     <div class="field">
@@ -105,7 +108,7 @@
                                             @foreach ($shelves as $shelf)<option value="{{ $shelf->id }}" data-location-id="{{ $shelf->location_id }}" @selected($copy->shelf_id === $shelf->id)>{{ $shelf->name }}</option>@endforeach
                                         </select>
                                     </div>
-                                    <input type="hidden" name="condition_note" value="{{ $copy->condition_note }}">
+                                    <div class="field"><label for="condition-{{ $copy->id }}">Zustand / Exemplarhinweis</label><input id="condition-{{ $copy->id }}" class="input" name="condition_note" maxlength="1000" value="{{ $copy->condition_note }}"></div>
                                     <button class="btn btn-outline btn-sm" type="submit">Speichern</button>
                                 </form>
                                 <form action="{{ route('copies.destroy', $copy) }}" method="POST" style="margin-top:7px" onsubmit="return confirm('Exemplar entfernen?')">
@@ -152,6 +155,7 @@
                 <button class="btn btn-outline" type="submit" name="continue_scanning" value="1">Exemplar speichern und weiter erfassen</button>
             </form>
         </section>
+        <x-digital-media :book="$book" />
         <section class="panel">
             <details>
                 <summary>Metadatenquellen</summary>
@@ -183,7 +187,7 @@
     </div>
 
     <aside class="stack">
-        <section class="panel">
+        <section class="panel" id="reading">
             <h2>Meine Lektüre</h2>
             <form action="{{ route('reading.status', $book) }}" method="POST" class="stack">
                 @csrf @method('PUT')
@@ -218,7 +222,7 @@
             @endforelse
         </section>
 
-        <section class="panel">
+        <section class="panel" id="annotations">
             <h2>Anmerkungen</h2>
             @forelse ($book->annotations as $note)
                 <div class="note">
@@ -276,5 +280,5 @@
         </section>
     </aside>
 </div>
-<x-digital-media :book="$book" />
+
 @endsection
