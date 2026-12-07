@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 COPY resources resources
+COPY scripts scripts
 COPY vite.config.js ./
 RUN npm run build
 
@@ -21,4 +22,5 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
     && mkdir -p storage/app/private/data storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 COPY --from=assets /app/public/build public/build
+COPY --from=assets /app/public/*.png public/
 EXPOSE 80
