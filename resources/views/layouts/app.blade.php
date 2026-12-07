@@ -20,19 +20,37 @@
         @auth
             <button type="button" class="mobile-menu" data-menu-toggle aria-expanded="false" aria-controls="main-nav"><x-icon name="list" /> Menü</button>
             <nav id="main-nav" class="nav-links" aria-label="Hauptnavigation">
-                <a href="{{ route('dashboard') }}">Übersicht</a>
-                <a href="{{ route('authorities.index') }}">Normdaten</a>
-                <a href="{{ route('collections.index') }}">Sammlungen</a>
-                <a href="{{ route('loans.index') }}">Ausleihen</a><a href="{{ route('inventory.index') }}">Inventur</a><a href="{{ route('wishes.index') }}">Wunschliste</a>
-                <a href="{{ route('books.index') }}"><x-icon name="books" /> Katalog</a>
-                <a href="{{ route('books.create') }}"><x-icon name="plus" /> Buch hinzufügen</a>
-                <a href="{{ route('settings.catalog') }}"><x-icon name="settings" /> Verwaltung</a>
-                <a href="{{ route('profile.index') }}">Mein Profil</a>
-                <a href="{{ route('trash.index') }}"><x-icon name="trash" /> Papierkorb</a>
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button class="nav-button" type="submit"><x-icon name="logout" /> Abmelden</button>
-                </form>
+                <a href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>Übersicht</a>
+                <a href="{{ route('books.index') }}" @if(request()->routeIs('books.index','books.show','books.edit')) aria-current="page" @endif><x-icon name="books" /> Katalog</a>
+                <a href="{{ route('books.create') }}" @if(request()->routeIs('books.create')) aria-current="page" @endif><x-icon name="plus" /> Erfassen</a>
+                <details class="nav-group" data-nav-group>
+                    <summary @class(['nav-active'=>request()->routeIs('collections.*','authorities.*','wishes.*')])>Sammlung</summary>
+                    <div class="nav-group__items">
+                        <a href="{{ route('collections.index') }}" @if(request()->routeIs('collections.*')) aria-current="page" @endif>Reihen und Sammlungen</a>
+                        <a href="{{ route('authorities.index') }}" @if(request()->routeIs('authorities.*')) aria-current="page" @endif>Normdaten</a>
+                        <a href="{{ route('wishes.index') }}" @if(request()->routeIs('wishes.*')) aria-current="page" @endif>Wunschliste</a>
+                    </div>
+                </details>
+                <details class="nav-group" data-nav-group>
+                    <summary @class(['nav-active'=>request()->routeIs('loans.*','inventory.*')])>Bestand</summary>
+                    <div class="nav-group__items">
+                        <a href="{{ route('loans.index') }}" @if(request()->routeIs('loans.*')) aria-current="page" @endif>Ausleihen</a>
+                        <a href="{{ route('inventory.index') }}" @if(request()->routeIs('inventory.*')) aria-current="page" @endif>Inventur</a>
+                    </div>
+                </details>
+                <details class="nav-group" data-nav-group>
+                    <summary @class(['nav-active'=>request()->routeIs('settings.*','system.*','activity.*','classifications.*','imports.*','trash.*','profile.*')])><x-icon name="settings" /> Verwaltung</summary>
+                    <div class="nav-group__items">
+                        <a href="{{ route('settings.catalog') }}">Bibliotheksverwaltung</a>
+                        <a href="{{ route('classifications.index') }}">Klassifikationen</a>
+                        <a href="{{ route('imports.index') }}">Massenimport</a>
+                        <a href="{{ route('activity.index') }}">Aktivitätsprotokoll</a>
+                        <a href="{{ route('system.health') }}">Systemdiagnose</a>
+                        <a href="{{ route('trash.index') }}"><x-icon name="trash" /> Papierkorb</a>
+                        <a href="{{ route('profile.index') }}">Mein Profil</a>
+                        <form action="{{ route('logout') }}" method="POST">@csrf<button class="nav-button" type="submit"><x-icon name="logout" /> Abmelden</button></form>
+                    </div>
+                </details>
             </nav>
         @endauth
     </div>
