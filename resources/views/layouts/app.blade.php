@@ -32,9 +32,10 @@
                     </div>
                 </details>
                 <details class="nav-group" data-nav-group>
-                    <summary @class(['nav-active'=>request()->routeIs('loans.*','inventory.*')])>Bestand</summary>
+                    <summary @class(['nav-active'=>request()->routeIs('loans.*','inventory.*','labels.*')])>Bestand</summary>
                     <div class="nav-group__items">
                         <a href="{{ route('loans.index') }}" @if(request()->routeIs('loans.*')) aria-current="page" @endif>Ausleihen</a>
+                        <a href="{{ route('labels.index') }}" @if(request()->routeIs('labels.*')) aria-current="page" @endif>Medien-ID-Etiketten</a>
                         <a href="{{ route('inventory.index') }}" @if(request()->routeIs('inventory.*')) aria-current="page" @endif>Inventur</a>
                     </div>
                 </details>
