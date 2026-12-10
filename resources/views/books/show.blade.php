@@ -79,6 +79,7 @@
 
         <section class="panel" id="physical-copies">
             <h2>Physische Exemplare ({{ $book->copies->count() }})</h2>
+            @if($book->copies->isNotEmpty())<a class="btn btn-outline btn-sm" href="{{ route('labels.index',['book'=>$book->id]) }}">Etiketten für alle Exemplare</a>@endif
             <div class="table-scroll">
                 <table class="book-table copy-table">
                     <thead><tr><th>Besitzer</th><th>Standort</th><th>Regal</th><th>Aktionen</th></tr></thead>
@@ -86,7 +87,7 @@
                     @forelse ($book->copies as $copy)
                         <tr>
                             <td colspan="4">
-                                <a class="btn btn-outline btn-sm" href="{{ route('loans.index',['media_id'=>$copy->media_id]) }}">Ausleihe</a><p class="media-id-label">Medien-ID: <strong>{{ \App\Support\MediaId::format($copy->media_id) }}</strong> <button type="button" class="btn btn-outline btn-sm" data-copy-id="{{ \App\Support\MediaId::format($copy->media_id) }}" hidden>Kopieren</button><span class="help" role="status" data-copy-feedback></span></p>
+                                <a class="btn btn-outline btn-sm" href="{{ route('loans.index',['media_id'=>$copy->media_id]) }}">Ausleihe</a> <a class="btn btn-outline btn-sm" href="{{ route('labels.index',['copy'=>$copy->id]) }}">Etikett drucken</a><p class="media-id-label">Medien-ID: <strong>{{ \App\Support\MediaId::format($copy->media_id) }}</strong> <button type="button" class="btn btn-outline btn-sm" data-copy-id="{{ \App\Support\MediaId::format($copy->media_id) }}" hidden>Kopieren</button><span class="help" role="status" data-copy-feedback></span></p>
                                 <form action="{{ route('copies.update', $copy) }}" method="POST" class="inline-form">
                                     @csrf @method('PUT')
                                     <div class="field">
