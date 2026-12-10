@@ -17,6 +17,8 @@
         </div>
         <div class="field"><label for="isbn">ISBN</label><input id="isbn" class="input" inputmode="numeric" maxlength="13"></div>
         <button type="button" class="btn btn-primary" data-phone-send>ISBN an PC senden</button>
+        <p class="help" role="status" data-phone-queue></p>
+        <button type="button" class="btn btn-outline" data-phone-disconnect>Scanner beenden</button>
     </div>
 </section>
 @endsection
