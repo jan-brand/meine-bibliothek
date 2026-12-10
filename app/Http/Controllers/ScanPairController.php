@@ -23,7 +23,7 @@ class ScanPairController extends Controller
         DB::table('scan_pairs')->where('expires_at','<=',now())->delete();
         DB::table('scan_pairs')->where('user_id',$request->user()->id)->where('desktop_session',$this->sessionHash($request))->delete();
         DB::table('scan_pairs')->insert(['id'=>hash('sha256',$token),'user_id'=>$request->user()->id,'desktop_session'=>$this->sessionHash($request),'expires_at'=>now()->addMinutes(30)]);
-        return response()->json(['token'=>$token]);
+        return response()->json(['token'=>$token,'expires_at'=>now()->addMinutes(30)->toIso8601String()]);
     }
     public function phone() { return view('books.phone-scanner'); }
     public function connect(Request $request) {
@@ -44,12 +44,17 @@ class ScanPairController extends Controller
     public function poll(Request $request) {
         $pair=$this->desktop($request)->first();
         abort_unless($pair,404);
-        return response()->json(['connected'=>$pair->phone_session!==null,'isbn'=>$pair->isbn,'event_id'=>$pair->event_id]);
+        return response()->json(['connected'=>$pair->phone_session!==null,'isbn'=>$pair->isbn,'event_id'=>$pair->event_id,'expires_at'=>\Illuminate\Support\Carbon::parse($pair->expires_at)->toIso8601String()]);
     }
     public function acknowledge(Request $request) {
         $data=$request->validate(['event_id'=>'required|string|regex:/^[a-f0-9]{32}$/']);
         abort_unless($this->desktop($request)->where('event_id',$data['event_id'])->update(['isbn'=>null,'event_id'=>null]),404);
         return response()->json(['ok'=>true]);
+    }
+    public function phoneStatus(Request $request) {
+        $pair=$this->pair($request)->where('phone_session',$this->sessionHash($request))->first();
+        abort_unless($pair,404);
+        return response()->json(['pending'=>$pair->event_id!==null,'expires_at'=>\Illuminate\Support\Carbon::parse($pair->expires_at)->toIso8601String()]);
     }
     public function close(Request $request) {
         $this->desktop($request)->delete();
