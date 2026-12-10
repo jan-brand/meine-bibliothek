@@ -32,12 +32,13 @@
                     <div class="button-row"><button type="button" class="btn btn-outline" data-pair-start>Handy koppeln</button><a href="{{ route('scan.phone') }}" class="btn btn-outline">Dieses Handy als Scanner nutzen</a></div>
                     <p class="help" role="status" data-pair-status>Handy und PC müssen mit demselben Konto angemeldet sein.</p>
                     <div data-pair-details hidden>
-                        <canvas aria-label="QR-Code zur Kopplung"></canvas>
+                        <canvas aria-label="QR-Code zur Kopplung"></canvas><p class="help" data-pair-expiry></p>
                         <p>Auf dem Handy zuerst anmelden, dann QR-Code scannen oder Verbindungscode eingeben.</p>
-                        <div class="field"><label for="desktop-pair-code">Verbindungscode (30 Minuten gültig)</label><input id="desktop-pair-code" class="input" readonly data-pair-code></div>
+                        <div class="field"><label for="desktop-pair-code">Verbindungscode (30 Minuten gültig)</label><input id="desktop-pair-code" class="input" readonly data-pair-code></div><button type="button" class="btn btn-outline" data-pair-copy>Verbindungscode kopieren</button>
                         <div class="button-row"><a href="{{ route('scan.phone') }}" data-pair-link target="_blank" rel="noopener noreferrer" class="btn btn-outline">Scanner-Link öffnen</a><button type="button" class="btn btn-outline" data-pair-stop>Verbindung trennen</button></div>
                     </div>
                     <button type="button" class="btn btn-primary" data-pair-apply hidden>Empfangene ISBN übernehmen</button>
+                    <button type="button" class="btn btn-outline" data-pair-discard hidden>Empfangene ISBN verwerfen</button>
                 </div>
             </div>
         @endif
