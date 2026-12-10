@@ -18,6 +18,12 @@ class LibraryDashboardController extends Controller {
             return ['name'=>$user->name,'statuses'=>$statuses,'untracked'=>$counts['Buchausgaben']-$statuses->sum()];
         });
         $counts['Sammlungen und Reihen']=LibraryCollection::count();
-        return view('library.dashboard', ['counts'=>$counts,'distribution'=>$distribution,'recent'=>Book::latest()->limit(8)->get(),'owners'=>$owners,'locations'=>$locations,'years'=>$years,'reading'=>$reading]);
+        $activeLoans=\Illuminate\Support\Facades\DB::table('loans')->whereNull('returned_on');
+        $counts['Offene Ausleihen']=(clone $activeLoans)->count();
+        $counts['Überfällige Ausleihen']=(clone $activeLoans)->where('due_on','<',today()->toDateString())->count();
+        $counts['Verfügbare Exemplare']=Copy::whereHas('book')->whereNotIn('id',(clone $activeLoans)->select('copy_id'))->count();
+        $types=Book::selectRaw('media_type,count(*) as total')->groupBy('media_type')->orderByDesc('total')->get();
+        $quality=['Ohne ISBN'=>Book::whereNull('isbn13')->count(),'Ohne Cover'=>Book::where(fn($q)=>$q->whereNull('cover_url')->orWhere('cover_url',''))->count(),'Ohne Erscheinungsjahr'=>Book::whereNull('publication_year')->count(),'Ohne physische Exemplare'=>Book::doesntHave('copies')->count()];
+        return view('library.dashboard', ['counts'=>$counts,'distribution'=>$distribution,'recent'=>Book::latest()->limit(8)->get(),'owners'=>$owners,'locations'=>$locations,'years'=>$years,'reading'=>$reading,'types'=>$types,'quality'=>$quality]);
     }
 }
