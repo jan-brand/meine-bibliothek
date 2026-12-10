@@ -11,6 +11,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/labels', [\App\Http\Controllers\MediaLabelController::class,'index'])->name('labels.index');
     Route::get('/scan-phone',[\App\Http\Controllers\ScanPairController::class,'phone'])->name('scan.phone');
     Route::prefix('scan-pair')->middleware('throttle:120,1')->group(function(){
         foreach(['create'=>'create','connect'=>'connect','send'=>'send','poll'=>'poll','ack'=>'acknowledge','close'=>'close','phone-status'=>'phoneStatus'] as $path=>$method){
