@@ -134,3 +134,5 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'){const activ
 document.querySelectorAll('[data-copy-id]').forEach(button=>{if(!navigator.clipboard||!window.isSecureContext)return;button.hidden=false;button.addEventListener('click',async()=>{const feedback=button.parentElement.querySelector('[data-copy-feedback]');try{await navigator.clipboard.writeText(button.dataset.copyId);feedback.textContent='Kopiert.';}catch{feedback.textContent='Bitte Medien-ID manuell markieren.';}});});
 
 import './phone-pair.js';
+
+import './labels.js';
