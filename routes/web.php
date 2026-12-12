@@ -11,6 +11,19 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/labels', [\App\Http\Controllers\MediaLabelController::class,'index'])->name('labels.index');
+    Route::get('/scan-phone',[\App\Http\Controllers\ScanPairController::class,'phone'])->name('scan.phone');
+    Route::prefix('scan-pair')->middleware('throttle:120,1')->group(function(){
+        foreach(['create'=>'create','connect'=>'connect','send'=>'send','poll'=>'poll','ack'=>'acknowledge','close'=>'close','phone-status'=>'phoneStatus'] as $path=>$method){
+            Route::post('/'.$path,[\App\Http\Controllers\ScanPairController::class,$method]);
+        }
+    });
+    Route::get('/settings/system', [\App\Http\Controllers\SystemHealthController::class,'index'])->name('system.health');
+    Route::get('/activity', [\App\Http\Controllers\ActivityController::class,'index'])->name('activity.index');
+    Route::post('/books/{book}/media', [\App\Http\Controllers\DigitalMediaController::class,'store'])->name('media.store');
+    Route::get('/media/{medium}', [\App\Http\Controllers\DigitalMediaController::class,'download'])->name('media.download');
+    Route::delete('/media/{medium}', [\App\Http\Controllers\DigitalMediaController::class,'destroy'])->name('media.destroy');
+    Route::post('/media/{medium}/restore', [\App\Http\Controllers\DigitalMediaController::class,'restore'])->whereNumber('medium')->name('media.restore');
     Route::get('/profile', [\App\Http\Controllers\PersonalSettingsController::class,'index'])->name('profile.index');
     Route::put('/profile', [\App\Http\Controllers\PersonalSettingsController::class,'update'])->name('profile.update');
     Route::put('/profile/password', [\App\Http\Controllers\PersonalSettingsController::class,'password'])->middleware('throttle:6,1')->name('profile.password');

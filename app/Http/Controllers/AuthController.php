@@ -33,6 +33,10 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        \Illuminate\Support\Facades\DB::table('scan_pairs')->where('user_id',$request->user()->id)->where(function($q) use($request){
+            $hash=hash('sha256',$request->session()->getId());
+            $q->where('desktop_session',$hash)->orWhere('phone_session',$hash);
+        })->delete();
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

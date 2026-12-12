@@ -3,6 +3,8 @@
 @section('content')
 <div class="page-heading"><div><p class="eyebrow">Verwaltung</p><h1>Bibliotheksverwaltung</h1><p class="subtitle">Besitzer, Standorte, Regale und Schlagwörter pflegen.</p></div></div>
 <div class="stack">
+<section class="panel"><h2>Systemdiagnose</h2><p class="help">Sicherheitsstatus, Speicher und Sicherungsintervalle prüfen.</p><a class="btn btn-outline" href="{{ route('system.health') }}">Systemstatus anzeigen</a></section>
+<section class="panel"><h2>Aktivitätsprotokoll</h2><a class="btn btn-outline" href="{{ route('activity.index') }}">Bestandsänderungen anzeigen</a></section>
 <section class="panel"><h2>Literaturdaten und Import</h2><div class="button-row"><a class="btn btn-outline" href="{{ route('imports.index') }}">CSV / ISBN importieren</a><a class="btn btn-outline" href="{{ route('citations.download','bib') }}">BibTeX exportieren</a><a class="btn btn-outline" href="{{ route('citations.download','ris') }}">RIS exportieren</a></div></section>
 <section class="panel"><h2>DDC-Klassifikation</h2><p class="help">Klassifikationen durchsuchen und eigene Bezeichnungen pflegen.</p><a class="btn btn-outline" href="{{ route('classifications.index') }}">Klassifikationen verwalten</a></section>
 <section class="panel"><h2>Datenexport</h2><p class="help">CSV mit aktiven Buchausgaben und Exemplaren. Persönliche Anmerkungen und Zugangsdaten sind nicht enthalten.</p><a class="btn btn-outline" href="{{ route('catalog.export') }}"><x-icon name="download" /> Katalog als CSV herunterladen</a></section>

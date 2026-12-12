@@ -3,9 +3,10 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "npm run icons && vite build",
         "dev": "vite",
-        "test": "node --test tests/js/*.test.js"
+        "test": "node --test tests/js/*.test.js",
+        "icons": "node scripts/generate-pwa-icons.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
@@ -19,6 +20,7 @@
     },
     "dependencies": {
         "@zxing/browser": "^0.1.5",
-        "@zxing/library": "^0.21.3"
+        "@zxing/library": "^0.21.3",
+        "qrcode": "^1.5.4"
     }
 }

@@ -9,7 +9,7 @@ class CatalogObserver
 {
     public function created(Model $model): void
     {
-        $this->record($model, 'created', $model->getAttributes());
+        $this->record($model, 'created', collect($model->getAttributes())->except(['path','password','remember_token'])->all());
     }
 
     public function updated(Model $model): void
@@ -18,9 +18,9 @@ class CatalogObserver
             return;
         }
 
-        $changes = collect($model->getChanges())->except(['updated_at', 'updated_by'])->all();
+        $changes = collect($model->getChanges())->except(['updated_at', 'updated_by','path','password','remember_token'])->all();
         if ($changes) {
-            $this->record($model, 'updated', $changes);
+            $this->record($model, 'updated', ['before'=>array_intersect_key($model->getRawOriginal(),$changes),'after'=>$changes]);
         }
     }
 

@@ -18,4 +18,8 @@
 @foreach(['unread'=>'Ungelesen','reading'=>'Wird gelesen','finished'=>'Gelesen','abandoned'=>'Abgebrochen'] as $key=>$label)<div class="stat-row"><span>{{ $label }}</span><span>{{ $reader['statuses'][$key] ?? 0 }}</span><progress max="{{ max(1,$counts['Buchausgaben']) }}" value="{{ $reader['statuses'][$key] ?? 0 }}"></progress></div>@endforeach
 <p class="help">Ohne Status: {{ $reader['untracked'] }}</p>@endforeach</section>
 </div>
+<div class="grid-two" style="margin-top:20px">
+<section class="panel"><h2>Medientypen</h2>@forelse($types as $type)<div class="stat-row"><a href="{{ route('books.index',['media_type'=>$type->media_type]) }}">{{ \App\Support\MediaTypes::LABELS[$type->media_type] ?? $type->media_type }}</a><span>{{ $type->total }}</span><progress max="{{ max(1,$counts['Buchausgaben']) }}" value="{{ $type->total }}"></progress></div>@empty<p>Noch keine Medien.</p>@endforelse</section>
+<section class="panel"><h2>Datenbestand im Überblick</h2>@foreach($quality as $label=>$total)<div class="reading-row"><span>{{ $label }}</span><strong>{{ $total }}</strong></div>@endforeach<p class="help">Fehlende Angaben sind nicht zwingend Fehler, etwa bei historischen Werken ohne ISBN oder digitalen Medien.</p><a href="{{ route('books.index',['availability'=>'no_copies']) }}">Medien ohne physische Exemplare ansehen</a></section>
+</div>
 @endsection

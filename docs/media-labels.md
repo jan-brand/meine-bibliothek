@@ -1,0 +1,4 @@
+# Medien-ID-Etiketten
+Unter Verwaltung bzw. Bestand > Etiketten oder über ein einzelnes Exemplar lassen sich aktive Medien-IDs auf A4 drucken. Der QR-Code enthält die sechsstellige Medien-ID ohne Trennzeichen. Der sichtbare Text enthält den Bindestrich.
+Die Standardraster sind 4 × 10 (45 × 25 mm) und 3 × 8 (60 × 30 mm) mit 10 mm Seitenrand. Keine Herstellerkompatibilität zugesichert: Druckvorschau und Probedruck auf Normalpapier prüfen, 100 % Skalierung, Kopf- und Fußzeilen deaktivieren. Pro Seite drucken; bei einem teilweise verwendeten Bogen die Anzahl freier Anfangsfelder einstellen und beim nächsten vollständigen Bogen auf 0 setzen.
+Die vorhandene ISBN-Kamera erkennt weiterhin nur ISBN-Barcodes. QR-Medien-IDs können zunächst mit einer QR-Lese-App gelesen und in Inventur, Ausleihe oder Katalog eingegeben werden.

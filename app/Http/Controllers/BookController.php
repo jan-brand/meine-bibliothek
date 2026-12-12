@@ -20,15 +20,48 @@ class BookController extends Controller
     {
         $query = Book::query()->with(['people', 'classification'])->withCount('copies');
 
-        if ($search = trim((string) $request->query('q', ''))) {
-            $query->where(function ($builder) use ($search) {
-                $builder->where('title', 'like', '%'.$search.'%')
-                    ->orWhere('subtitle', 'like', '%'.$search.'%')
-                    ->orWhere('isbn13', 'like', '%'.$search.'%')
-                    ->orWhere('issn','like','%'.$search.'%')->orWhere('doi','like','%'.$search.'%')
-                    ->orWhereHas('copies', fn ($q) => $q->where('media_id', MediaId::normalize($search) ?? ''))
-                    ->orWhereHas('people', fn ($q) => $q->where('name', 'like', '%'.$search.'%'))
-                    ->orWhereHas('keywords', fn ($q) => $q->where('name', 'like', '%'.$search.'%'));
+        $request->validate([
+            'q'=>'nullable|string|max:255',
+            'owner'=>'nullable|integer','location'=>'nullable|integer','shelf'=>'nullable|integer',
+            'classification'=>'nullable|integer','keyword'=>'nullable|integer','language'=>'nullable|string|max:10',
+            'media_id'=>'nullable|string|max:32',
+            'reading'=>'nullable|in:unread,reading,finished,abandoned,wishlist',
+            'availability'=>'nullable|in:available,loaned,no_copies',
+        ]);
+        if ($search = trim((string)$request->query('q',''))) {
+            $terms=preg_split('/\\s+/u',$search,-1,PREG_SPLIT_NO_EMPTY);
+            $identifier=Isbn::toIsbn13($search);
+            $mediaId=MediaId::normalize($search);
+            $query->where(function($all) use($terms,$identifier,$mediaId){
+                if($identifier)$all->orWhere('isbn13',$identifier);
+                if($mediaId)$all->orWhereHas('copies',fn($q)=>$q->where('media_id',$mediaId));
+                $all->orWhere(function($words) use($terms){
+                    foreach($terms as $term){
+                        $pattern='%'.str_replace(['!','%','_'],['!!','!%','!_'],$term).'%';
+                        $words->where(function($q) use($pattern){
+                            foreach(['title','subtitle','isbn13','issn','doi','publisher'] as $field)
+                                $q->orWhereRaw("$field LIKE ? ESCAPE '!'",[$pattern]);
+                            $q->orWhereHas('people',fn($p)=>$p->whereRaw("name LIKE ? ESCAPE '!'",[$pattern]))
+                              ->orWhereHas('keywords',fn($p)=>$p->whereRaw("name LIKE ? ESCAPE '!'",[$pattern]));
+                        });
+                    }
+                });
+            });
+        }
+        $userId=$request->user()->id;
+        if($reading=$request->query('reading')){
+            if($reading==='unread'){
+                $query->whereDoesntHave('readingStatuses',fn($q)=>$q->where('user_id',$userId)->where('status','!=','unread'));
+            }else{
+                $query->whereHas('readingStatuses',fn($q)=>$q->where('user_id',$userId)->where($reading==='wishlist'?'on_wishlist':'status',$reading==='wishlist'?true:$reading));
+            }
+        }
+        if($availability=$request->query('availability')){
+            if($availability==='no_copies')$query->doesntHave('copies');
+            else $query->whereHas('copies',function($q) use($availability){
+                $active=DB::table('loans')->whereNull('returned_on')->select('copy_id');
+                if($availability==='loaned')$q->whereIn('copies.id',$active);
+                else $q->whereNotIn('copies.id',$active);
             });
         }
 
@@ -109,7 +142,7 @@ class BookController extends Controller
         };
 
         return view('books.index', [
-            'books' => $query->paginate((int)($request->user()->catalog_page_size ?? 20))->withQueryString(),
+            'books' => $query->orderBy('books.id')->paginate((int)($request->user()->catalog_page_size ?? 20))->withQueryString(),
             'catalogView'=>$catalogView,'catalogSort'=>$sort,
             'savedSearches'=>DB::table('saved_searches')->where('user_id',$request->user()->id)->orderBy('name')->get(),
             'collections'=>\App\Models\LibraryCollection::orderBy('name')->get(),

@@ -40,11 +40,17 @@ document.querySelectorAll('[data-metadata-lookup]').forEach(button => {
 
     const show = text => { status.textContent = text; };
 
+    let requestNumber=0;
+    let controller;
     const lookup = async () => {
+        const number=++requestNumber;
+        controller?.abort();
+        controller=new AbortController();
         const isbn = isbnInput?.value.trim();
         alternatives.replaceChildren();
 
         if (!isbn) {
+            button.disabled=false;
             show('Bitte zuerst die ISBN scannen oder eingeben.');
             isbnInput?.focus();
             return;
@@ -56,8 +62,10 @@ document.querySelectorAll('[data-metadata-lookup]').forEach(button => {
             const response = await fetch(button.dataset.endpoint + '?isbn=' + encodeURIComponent(isbn), {
                 headers: {Accept: 'application/json'},
                 credentials: 'same-origin',
+                signal: controller.signal, cache: 'no-store',
             });
             const result = await response.json();
+            if(number!==requestNumber)return;
             if (isbnInput.value.trim() !== isbn) {
                 show('ISBN geändert. Bitte Metadaten erneut abrufen.');
                 return;
@@ -72,7 +80,10 @@ document.querySelectorAll('[data-metadata-lookup]').forEach(button => {
                 show('Diese Buchausgabe ist bereits im Katalog: ' + result.existing.title);
                 if (result.existing.url) {
                     const link = document.createElement('a');
-                    link.href = result.existing.url + '#add-copy';
+                    const target=new URL(result.existing.url,location.origin);
+                    target.searchParams.set('capture','1');
+                    target.hash='add-copy';
+                    link.href=target.href;
                     link.className = 'btn btn-outline btn-sm';
                     link.textContent = 'Vorhandenes Buch öffnen und Exemplar hinzufügen';
                     alternatives.append(link);
@@ -120,9 +131,10 @@ document.querySelectorAll('[data-metadata-lookup]').forEach(button => {
                 alternatives.append(row);
             }
         } catch (_error) {
+            if(number!==requestNumber||_error.name==='AbortError')return;
             show('Metadatenanbieter derzeit nicht erreichbar. Eine manuelle Eingabe bleibt möglich.');
         } finally {
-            button.disabled = false;
+            if(number===requestNumber)button.disabled = false;
         }
     };
 
